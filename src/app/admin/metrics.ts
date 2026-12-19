@@ -2,7 +2,7 @@ import { GRADES } from "@/lib/grades";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 // 관리자 화면 위쪽 테스트 지표 (v3 시작 2026-11-03부터 지금까지). 시험 계정(metrics_excluded_users)은 뺌
-// 방문·선물 링크 방문은 운영 사이트(production) 기록만. 나머지는 서버가 확정한 표(충전 주문·거래·선물)에서 셈
+// 방문·선물 링크 방문은 배포한 사이트(production·preview) 기록만 (2026-11-22부터 시험 주소로도 손님을 받아서 preview 도 셈). 나머지는 서버가 확정한 표(충전 주문·거래·선물)에서 셈
 export const METRICS_FROM = "2026-11-03T00:00:00+09:00";
 
 export type Metric = { label: string; value: string; sub?: string };
@@ -14,8 +14,8 @@ export async function loadTestMetrics(): Promise<{ cards: Metric[]; byGrade: { n
     db.from("bead_orders").select("user_id, amount_won, status").gte("created_at", METRICS_FROM),
     db.from("trades").select("buyer_id, seller_id, price").gte("created_at", METRICS_FROM),
     db.from("gifts").select("sender_id, kind, first_viewed_at, dreams(grade)").gte("created_at", METRICS_FROM),
-    db.from("events").select("visitor_id, created_at").eq("type", "first_visit").eq("app_env", "production").gte("created_at", METRICS_FROM),
-    db.from("events").select("visitor_id, created_at").eq("type", "gift_visit").eq("app_env", "production").gte("created_at", METRICS_FROM),
+    db.from("events").select("visitor_id, created_at").eq("type", "first_visit").in("app_env", ["production", "preview"]).gte("created_at", METRICS_FROM),
+    db.from("events").select("visitor_id, created_at").eq("type", "gift_visit").in("app_env", ["production", "preview"]).gte("created_at", METRICS_FROM),
     db.from("events").select("visitor_id, user_id").eq("type", "session_link"),
     db.from("profiles").select("id, created_at, nickname").gte("created_at", METRICS_FROM),
     db.from("dreams").select("original_owner_id").gte("created_at", METRICS_FROM),

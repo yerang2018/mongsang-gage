@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
-import { analyzeMarketQuery, normalizeMarketQuery, resolveMarketSort, searchMarketListings, sortMarketListings } from "../src/lib/market-search";
-import { marketWishById, marketWishHref, resolveMarketWish } from "../src/lib/market-wishes";
+import { analyzeMarketQuery, marketHref, normalizeMarketQuery, resolveMarketSort, searchMarketListings, sortMarketListings } from "../src/lib/market-search";
 
 const dreams = [
   { id: "exam", title: "돼지와 싸워 이긴 꿈", headline: "도전을 이겨 내는 기운", symbols: ["돼지"], luck_tags: ["합격운", "재물운"], grade: "S", luck_score: 76, listed_at: "2026-11-05T00:00:00Z" },
@@ -32,12 +31,10 @@ assert.equal(resolveMarketSort("grade"), "grade");
 assert.equal(normalizeMarketQuery(["bad"]), "");
 assert.equal(normalizeMarketQuery("a".repeat(140)).length, 120);
 
-const wish = marketWishById("success");
-const url = new URL(marketWishHref(wish, "new", "수능을 잘 봤으면 좋겠다"), "https://example.com");
-assert.equal(url.searchParams.get("wish"), "success");
-assert.equal(url.searchParams.get("sort"), null);
-assert.equal(new URL(marketWishHref(wish, "grade"), "https://example.com").searchParams.get("sort"), "grade");
+const url = new URL(marketHref({ sort: "new", query: "수능을 잘 봤으면 좋겠다", grade: "S" }), "https://example.com");
 assert.equal(url.searchParams.get("q"), "수능을 잘 봤으면 좋겠다");
-assert.equal(marketWishHref(), "/market");
-assert.equal(resolveMarketWish({ tag: "합격운" })?.id, "success");
+assert.equal(url.searchParams.get("sort"), "new"); // 검색하면 등급순이 기본이라(2026-11-18) 최신순은 주소에 남겨요
+assert.equal(url.searchParams.get("grade"), "S");
+assert.equal(marketHref({ sort: "grade" }), "/market?sort=grade");
+assert.equal(marketHref(), "/market");
 console.log("PASS: natural-language intent search, literal symbol search, empty results, grade sorting, and navigation context");

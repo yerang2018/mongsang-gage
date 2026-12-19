@@ -3,4 +3,5 @@
 export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 export const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
 
-export const isSupabaseConfigured = SUPABASE_URL.startsWith("https://") && SUPABASE_KEY.length > 20;
+// http://localhost 는 내 컴퓨터 안의 시험용 서버를 쓸 때만
+export const isSupabaseConfigured = /^(https:\/\/|http:\/\/localhost[:/])/.test(SUPABASE_URL) && SUPABASE_KEY.length > 20;

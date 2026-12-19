@@ -34,8 +34,10 @@ export default function ExperienceFeedback({ kind, localKey }: { kind: "reading"
   }
 
   return (
-    <section className="mt-7 rounded-2xl border border-moon/15 p-5" aria-label={kind === "reading" ? "해몽 만족도" : "거래 만족도"}>
-      <h2 className="font-title text-lg">{kind === "reading" ? "꿈 풀이가 어떠셨나요?" : "꿈 거래가 어떠셨나요?"}</h2>
+    // 2026-11-20 예랑님 요청: 화면 맨 끝에 작게. 접어 두고 누르면 펼쳐져요
+    <details className="mt-10 rounded-xl border border-white/10 px-4 text-sm" aria-label={kind === "reading" ? "해몽 만족도" : "거래 만족도"}>
+      <summary className="flex min-h-11 cursor-pointer items-center text-white/65">{kind === "reading" ? "꿈 풀이가 어떠셨나요?" : "꿈 거래가 어떠셨나요?"}</summary>
+      <div className="pb-4">
       {sent ? <p role="status" className="mt-3 text-sm text-moon">의견을 보내주셔서 감사합니다.</p> : (
         <form onSubmit={submit}>
           <fieldset disabled={sending} className="mt-4">
@@ -54,6 +56,7 @@ export default function ExperienceFeedback({ kind, localKey }: { kind: "reading"
           {error && <p role="alert" className="mt-3 text-sm text-red-600">{error}</p>}
         </form>
       )}
-    </section>
+      </div>
+    </details>
   );
 }

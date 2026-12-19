@@ -2,7 +2,7 @@ import Link from "next/link";
 import TimeAgo from "@/app/time-ago";
 import type { Buzz } from "./market-ticker";
 import { gradeByCode } from "@/lib/grades";
-import type { MarketWish } from "@/lib/market-wishes";
+import DreamCover from "@/app/dream-cover";
 import { normalizeMarketQuery, type MarketSort } from "@/lib/market-search";
 
 // 장터 카드·방금 팔린 꿈·방금 소식 (장터 화면과 홈 화면이 같이 씀). 닉네임은 DB에서 가려져 옴(예랑 → 예*)
@@ -20,6 +20,7 @@ export type Listing = {
   seller_nickname: string;
   symbols?: string[] | null;
   luck_score?: number | null;
+  photo?: unknown; // 꿈 표지 사진 (src/lib/photo.ts)
 };
 export type RecentSale = {
   dream_id: string;
@@ -43,7 +44,7 @@ export function buildBuzz(listings: Listing[], recent: RecentSale[]): Buzz[] {
       text: `${d.seller_nickname}님이 ${gradeByCode(d.grade)?.name ?? "꿈"}을 내놓았어요`,
     })),
     ...recent.map((r) => ({
-      key: `s-${r.dream_id}`,
+      key: `s-${r.dream_id}-${r.sold_at}`, // 한 꿈이 여러 번 팔릴 수 있음
       at: r.sold_at,
       href: `/sale/${r.dream_id}`,
       text: `${r.seller_nickname}님의 ${gradeByCode(r.grade)?.name ?? "꿈"}이 ${priceText(r.price_type, r.price)}에 팔렸어요`,
@@ -86,7 +87,7 @@ export function RecentSales({ recent }: { recent: RecentSale[] }) {
       <h2 className="font-title text-base font-bold">방금 팔린 꿈</h2>
       <ul className="mt-1 divide-y divide-white/10">
         {recent.map((r) => (
-          <li key={r.dream_id} className="flex items-center gap-3 py-3">
+          <li key={`${r.dream_id}-${r.sold_at}`} className="flex items-center gap-3 py-3">
             <div className="opacity-60">
               <GradeThumb code={r.grade} small />
             </div>
@@ -117,45 +118,25 @@ export function GradeBadge({ code }: { code: string }) {
   return <span className={`inline-block shrink-0 rounded px-1.5 py-0.5 text-xs font-bold ${BADGE[code] ?? BADGE.B}`}>{gradeByCode(code)?.name}</span>;
 }
 
-function ClockIcon() {
-  return (
-    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden className="shrink-0">
-      <circle cx="8" cy="8" r="6.2" />
-      <path d="M8 4.8V8l2.2 1.4" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-// 판매 중인 꿈 한 줄 (2026-11-04 배민 목록처럼 다채롭게): 꿈 그림 네모 + 제목·등급 딱지 / ★ 점수·운 태그 / 🕐 시간 | 판 사람 | 꿈값
-export function ListingRow({ d, mine, wish, query, sort }: { d: Listing; mine: boolean; wish?: MarketWish; query?: string; sort?: MarketSort }) {
+// 판매 중인 꿈 한 줄: 꿈 표지 + 제목·등급 / 운 / 꿈값·판 사람 (2026-12-20 "글이 많음" → 점수·시계 그림을 뺌)
+export function ListingRow({ d, mine, query, sort }: { d: Listing; mine: boolean; query?: string; sort?: MarketSort }) {
   const context = new URLSearchParams();
-  if (wish && d.luck_tags.includes(wish.tag)) context.set("wish", wish.id);
   const q = normalizeMarketQuery(query);
   if (q) context.set("q", q);
   if (sort === "grade") context.set("sort", sort);
   const href = `/sale/${d.dream_id}${context.size ? `?${context}` : ""}`;
   return (
     <Link href={href} className="-mx-2 flex items-center gap-4 rounded-lg px-2 py-4 active:bg-white/5">
+      <DreamCover id={d.dream_id} title={d.title} photo={d.photo} tags={d.luck_tags} size="thumb" />
       <div className="min-w-0 flex-1">
-        <p className="flex items-center gap-1.5">
-          <span className="truncate text-base font-bold">{d.title}</span>
+        <p className="line-clamp-2 text-base font-bold leading-snug break-keep">{d.title}</p>
+        <p className="mt-1.5 flex items-center gap-1.5 text-sm text-white/60">
           <GradeBadge code={d.grade} />
+          <span className="truncate">{d.luck_tags.join(", ")}</span>
         </p>
-        <p className="mt-1 truncate text-sm">
-          {d.luck_score != null && (
-            <>
-              <b>{d.luck_score}점</b>{" "}
-            </>
-          )}
-          <span className="text-white/50">{d.luck_tags.join(", ")}</span>
-        </p>
-        <p className="mt-1 flex items-center gap-1.5 truncate text-sm text-white/60">
-          <ClockIcon />
-          {d.listed_at ? <TimeAgo at={d.listed_at} freshClassName="text-moon" /> : "판매 중"}
-          <span className="text-white/20">|</span>
-          <span className="truncate">{mine ? "내 꿈" : `${d.seller_nickname}님`}</span>
-          <span className="text-white/20">|</span>
-          <b className="shrink-0 text-white">{d.price_type === "beads" ? `${d.price.toLocaleString()}구슬` : "응원 한마디"}</b>
+        <p className="mt-1.5 flex items-baseline gap-2 text-sm">
+          <b className="shrink-0">{d.price_type === "beads" ? `${d.price.toLocaleString()}구슬` : "응원 한마디"}</b>
+          <span className="truncate text-xs text-white/60">{mine ? "내 꿈" : `${d.seller_nickname}님`}</span>
         </p>
       </div>
     </Link>

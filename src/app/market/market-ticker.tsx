@@ -6,12 +6,12 @@ import TimeAgo from "@/app/time-ago";
 
 export type Buzz = { key: string; at: string; text: string; href: string };
 
-// 장터 맨 위 "방금 소식" 한 줄: 내놓은 꿈·팔린 꿈을 3.5초마다 하나씩 돌려 보여 줌 (벼룩시장 웅성웅성)
+// 장터 맨 위 "방금 소식" 한 줄: 내놓은 꿈·팔린 꿈을 2초마다 하나씩 돌려 보여 줌 (벼룩시장 웅성웅성)
 export default function MarketTicker({ items, compact = false }: { items: Buzz[]; compact?: boolean }) {
   const [i, setI] = useState(0);
   useEffect(() => {
     if (items.length < 2) return;
-    const timer = setInterval(() => setI((n) => (n + 1) % items.length), 3500);
+    const timer = setInterval(() => setI((n) => (n + 1) % items.length), 2000);
     return () => clearInterval(timer);
   }, [items.length]);
   if (items.length === 0) return null;

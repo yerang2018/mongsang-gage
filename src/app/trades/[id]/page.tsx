@@ -41,6 +41,12 @@ export default async function TradePage({ params }: { params: Promise<{ id: stri
         </p>
       )}
 
+      {isBuyer && (
+        <Link href={`/dreams/${c.dream_id}`} className="mt-5 block w-full rounded-2xl bg-moon py-4 text-center font-cute text-lg text-night active:scale-[0.98]">
+          꿈 이야기와 해몽 보기
+        </Link>
+      )}
+
       <h2 className="mt-8 font-title text-lg font-bold">꿈 양도·양수 계약서</h2>
       <p className="mt-1 text-sm break-keep text-white/70">{CERTIFICATE_PHRASE}</p>
       {/* eslint-disable-next-line @next/next/no-img-element -- 서버가 그린 증서 그림을 그대로 보여 줌 */}

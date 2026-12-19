@@ -3,13 +3,16 @@ import { z } from "zod";
 import { logAiCall, newAiRequest, type AiAttempt, type AiCallContext } from "./ai-usage";
 import { buildDreamPrompt, buildReadingPrompt, DreamAISchema, ReadingSchema, scoreOf, type DreamAI, type DreamInput, type Reading, type ReadingInput } from "./dream";
 
+// 2026-11-20 예랑님 "해몽 15초 이내": 측정해 보니 gemini-3.5-flash 가 45초 시간 초과 → 빠른 flash-lite 를 맨 앞으로(약 4~6초).
 // Flash 계열 모델을 순서대로 시도. 무료 등급은 "사용량 많음(503)"이 자주 나서 다음 모델로 넘어감.
 // 바꾸려면 .env.local 에 GEMINI_MODELS=모델1,모델2
-export const GEMINI_MODELS = (process.env.GEMINI_MODELS || "gemini-3.5-flash,gemini-flash-lite-latest,gemini-3.8-flash,gemini-flash-latest")
+export const GEMINI_MODELS = (process.env.GEMINI_MODELS || "gemini-flash-lite-latest,gemini-3.5-flash,gemini-3.8-flash,gemini-flash-latest")
   .split(",")
   .map((m) => m.trim())
   .filter(Boolean);
 
+// 첫 시도는 13초 안에 못 끝내면 바로 다음 모델로 (해몽 15초 목표)
+const FIRST_TRY_TIMEOUT_MS = 13_000;
 const PER_TRY_TIMEOUT_MS = 30_000; // 한 번 시도 제한 (오래 멈춘 모델은 빨리 포기)
 const TOTAL_BUDGET_MS = 100_000; // 전체 제한 (서버 120초 안에 끝내기)
 const ROUNDS = 2; // 모델 목록을 두 바퀴까지 (일시적인 혼잡은 금방 풀려서)
@@ -111,6 +114,7 @@ class AttemptError extends Error {
 
 async function tryModel(
   model: string,
+  timeoutMs: number,
   prompt: string,
   onText: ((text: string) => void) | undefined,
   attempt: AiAttempt,
@@ -123,7 +127,7 @@ async function tryModel(
         config: {
           responseMimeType: "application/json",
           responseJsonSchema: z.toJSONSchema(DreamAISchema),
-          abortSignal: AbortSignal.timeout(PER_TRY_TIMEOUT_MS),
+          abortSignal: AbortSignal.timeout(timeoutMs),
           ...(thinking && { thinkingConfig: thinking }),
         },
       }),
@@ -177,6 +181,7 @@ export async function interpretDream(
     try {
       const { ai, usage: tokens } = await tryModel(
         model,
+        i === 0 ? FIRST_TRY_TIMEOUT_MS : PER_TRY_TIMEOUT_MS,
         prompt,
         (text) => {
           started = true;

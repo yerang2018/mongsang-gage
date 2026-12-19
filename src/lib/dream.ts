@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { contextLine, hasUpcomingEvent } from "./dream-context";
 import { LUCK_TAGS } from "./grades";
 
 export const PanelSchema = z.object({
@@ -16,6 +17,9 @@ export const ReadingSchema = z.object({
   fortune_timing: z.string(),
   advice: z.object({ do: z.string(), avoid: z.string() }),
   gift_recommendation: z.object({ person: z.string(), reason: z.string(), message: z.string() }).optional(),
+  // 2026-11-20: 오늘 할 행동 한 줄, 앞둔 일에 맞춘 기운 점수. 예전 꿈에는 없으니 모두 선택
+  today_action: z.string().optional(),
+  aura: z.object({ event: z.string(), score: z.number(), reason: z.string() }).optional(),
 });
 export type Reading = z.infer<typeof ReadingSchema>;
 
@@ -27,6 +31,8 @@ export const DreamAISchema = z.object({
   safety_flag: z.boolean(),
   title: z.string(),
   symbols: z.array(z.string()),
+  // 꿈 표지 사진을 찾을 영어 낱말 (src/lib/photo.ts). DB에는 저장하지 않음. 빠져도 해몽은 정상
+  photo_query: z.string().optional(),
   symbol_readings: ReadingSchema.shape.symbol_readings,
   scene_reading: z.string(),
   score_parts: z.object({ symbol: z.number(), feeling: z.number(), action: z.number(), vividness: z.number() }),
@@ -36,6 +42,8 @@ export const DreamAISchema = z.object({
   interpretation: z.string(),
   fortune_timing: z.string(),
   advice: ReadingSchema.shape.advice,
+  today_action: z.string(),
+  aura: ReadingSchema.shape.aura,
   gift_recommendation: z.object({ person: z.string(), reason: z.string(), message: z.string() }),
 });
 export type DreamAI = z.infer<typeof DreamAISchema>;
@@ -49,13 +57,21 @@ export function scoreOf(parts: DreamAI["score_parts"]): number {
   return Math.min(100, Math.max(0, Math.round(sum)));
 }
 
-export function readingOf(ai: DreamAI): Reading {
+// 기운 점수는 AI가 준 값을 정수 20~98로만 다듬어요 (100점·0점처럼 단정하는 느낌을 피함)
+export function auraScoreOf(score: number): number {
+  return Math.min(98, Math.max(20, Math.round(Number.isFinite(score) ? score : 50)));
+}
+
+export function readingOf(ai: DreamAI, upcoming?: string): Reading {
   return {
     symbol_readings: ai.symbol_readings,
     scene_reading: ai.scene_reading,
     luck_reason: ai.luck_reason,
     fortune_timing: ai.fortune_timing,
     advice: ai.advice,
+    today_action: ai.today_action.trim() || undefined,
+    // 고른 일이 없으면(또는 평범한 일상이면) 점수를 붙이지 않아요
+    aura: ai.aura && hasUpcomingEvent(upcoming) ? { event: upcoming!, score: auraScoreOf(ai.aura.score), reason: ai.aura.reason } : undefined,
     gift_recommendation: ai.gift_recommendation,
   };
 }
@@ -64,7 +80,11 @@ export type DreamInput = {
   dreamText: string;
   excludedScenes?: string;
   birthDate?: string;
+  birthTime?: string; // 태어난 시간(HH:MM, 선택)
   characterDesc: string;
+  upcoming?: string; // 요즘 가장 앞둔 일 (정해진 선택지)
+  mood?: string; // 꿈에서 느낀 기분
+  when?: string; // 그 일까지 남은 때
 };
 
 // 기획서의 해몽 프롬프트를 바탕으로, 해몽을 더 구체적으로 쓰도록 확장 (2026-10-27 사용자 결정: "3문장 이내" 규칙 해제)
@@ -75,7 +95,11 @@ const PROMPT_TEMPLATE = `당신은 한국 전통 꿈 해몽에 밝고 다정한 
 - 꿈 내용: {{dream_text}}
 - 그리지 않을 장면(선택): {{excluded_scenes}}
 - 생년월일(양력, 선택): {{birth_date}}
+- 태어난 시간(선택): {{birth_time}}
 - 주인공 캐릭터 설명: {{character_desc}}
+- 요즘 가장 앞둔 일(선택): {{upcoming}}
+- 꿈에서 느낀 기분(선택): {{mood}}
+- 그 일까지 남은 때(선택): {{when}}
 
 [규칙]
 1. 꿈 내용을 지어내지 말고 빈 부분만 자연스럽게 이어 붙이세요.
@@ -105,12 +129,36 @@ D. 흉몽은 "액땜"이나 "반대로 풀리는 꿈(역몽)"의 관점으로 �
 E. "~할 것입니다", "~하게 됩니다"처럼 단정하지 말고 "~할 기운이 있어요", "~하면 좋아요" 같은 다정한 해요체로 쓰세요. "보장", "반드시" 같은 말도 쓰지 마세요.
    꿈꾼 사람을 "작성자님", "사용자님"이라고 부르지 말고, 부를 땐 "당신"이라고 하세요. 재미로 보는 해몽입니다.
 F. 로또·복권·도박·주식·코인 같은 말은 절대 쓰지 마세요. 건강운은 의학적 판단 없이 생활 습관 정도로만.
-G. 생년월일은 꿈을 풀어 주는 말투와 조언에 재미로 참고하는 선택 정보입니다. 이 입력만으로 점수·등급·운 태그를 바꾸거나,
+G. 생년월일과 태어난 시간은 꿈을 풀어 주는 말투와 조언에 재미로 참고하는 선택 정보입니다. 이 입력만으로 점수·등급·운 태그를 바꾸거나,
    실제 사주·간지·오행을 계산했다거나 해몽 정확성이 높아진다고 말하지 마세요. 꿈에 나온 장면과 감정이 풀이의 근거입니다.
-   생년월일은 title, headline, interpretation 등 어떤 출력에도 직접 쓰거나 나이·생일로 바꿔 드러내지 마세요.
-   생년월일이 없으면 꿈 내용만으로 풀어 주세요. 행운의 색이나 행운의 물건은 만들지 마세요.
+   생년월일·태어난 시간은 title, headline, interpretation 등 어떤 출력에도 직접 쓰거나 나이·생일·시각으로 바꿔 드러내지 마세요.
+   없으면 꿈 내용만으로 풀어 주세요. 행운의 색이나 행운의 물건은 만들지 마세요.
 H. 이 해몽은 장터에 공개되고 다른 사람에게 팔립니다. 꿈에 나온 사람의 이름(실명·별명·연예인 이름 포함)과 학교·회사 이름은
    어떤 항목에도 쓰지 말고 "친구", "엄마", "직장 동료", "유명 가수", "학교"처럼 관계나 종류로 바꿔 쓰세요. 특히 title·headline 은 꼭 지키세요.
+
+[앞둔 일에 맞춘 해몽 — 입력에 앞둔 일이 있을 때]
+I. 앞둔 일이 "없음" 또는 "평범한 일상"이면 평소처럼 풀고 aura 는 만들지 마세요(생략).
+J. 앞둔 일이 있으면 interpretation 과 symbol_readings, advice 를 그 일(시험·면접·발표·연애·새 출발)에 맞춰 쓰세요.
+   interpretation 안에 "이 꿈이 주는 기운"을 한두 문장 따로 넣어, 이 꿈의 상징이 그 일에서 어떤 마음가짐·힘으로 쓰일 수 있는지 말해 주세요.
+   꿈에서 느낀 기분이 있으면 그 기분이 그 일에 대한 마음과 어떻게 이어지는지 짚으세요. 기분이 불안·무서움이어도 위로와 준비의 말로 마무리하세요.
+K. aura.score(0~100 정수)는 "이 꿈의 기운이 그 일에 얼마나 잘 맞는지"입니다. 길몽 점수와 별개로 매기세요.
+   - 합격운은 시험·면접·발표, 연애운은 연애, 재물운은 새 출발·계약·돈 문제, 귀인운은 새 출발·발표·면접, 건강운은 시험·면접 앞의 컨디션과 잘 이어져요.
+   - 꿈의 luck_tags 와 상징이 그 일과 직접 이어지면 75~95, 간접적이면 50~74, 거의 상관없으면 30~49로 하고, 70·80·90 같은 둥근 숫자만 반복하지 마세요.
+   - aura.event 는 입력의 앞둔 일을 그대로, aura.reason 은 점수를 준 이유를 숫자 없이 1문장(왜 이 꿈이 그 일에 맞는지)으로 쓰세요.
+   - 점수는 응원일 뿐 결과를 예언하지 않습니다. "합격할 점수" 같은 표현 금지.
+L. fortune_timing 에는 "이 기운을 언제 쓰면 좋은지"를 1~2문장으로 쓰세요. 입력의 남은 때가 있으면 거기에 맞추세요
+   (예: 면접 전날 밤에 이 꿈의 장면을 한 번 떠올려 보세요 / 발표 직전 2분 동안 숨을 고르며 이 꿈을 떠올려 보세요).
+   미래를 단정하는 시기 예측이 아니라 "이 꿈을 이럴 때 떠올려 쓰면 좋아요"라는 권유로만 쓰세요.
+M. today_action 은 "오늘 할 행동 한 줄"입니다. 40자 이내, 10분 안에 할 수 있는 구체적인 행동 하나(예: 면접 예상 질문 한 개에 소리 내어 답해 보기)로 쓰세요.
+   "열심히 하세요" 같은 막연한 말, 약속·보장·돈이 드는 행동은 금지입니다.
+
+N. 전통 해몽 전문가가 직접 봐 주는 듯한 말맛을 적극 쓰세요. 풀이마다 "한국 전통 해몽에서는 ~로 봐요", "옛 해몽에서는 ~를 길한 징조로 여겼어요",
+   "예부터 ~하면 ~라고 풀었어요"처럼 전통 해몽의 관점을 먼저 짚고, 그다음 이 꿈의 구체적인 상황에 맞춰 풀어 주세요.
+   interpretation 에는 이런 전통 해몽 표현을 2회 이상, 상징 풀이마다 1회씩 넣으세요. 단 "~할 것입니다" 같은 단정과 "보장·반드시"는 여전히 금지입니다.
+
+O. photo_query 는 이 꿈의 표지 사진을 찾을 영어 검색어입니다. 꿈에서 가장 중심이 되는 동물·사물·풍경 하나를 쉬운 영어 1~2낱말로 쓰세요
+   (예: koi fish / piglet / night sea / cherry blossom / gold glitter). 사람·얼굴·몸은 쓰지 말고 그 장면의 장소나 풍경으로 바꾸세요(할머니 → country house).
+   이름·학교·회사·상표는 금지이고, 무섭거나 잔인한 장면은 하늘·바다·숲·달 같은 차분한 풍경으로 바꾸세요.
 
 [표현과 강조]
 - 핵심 문구만 **이렇게** 감싸세요. 종합 풀이에 2~3곳, 다른 항목은 1곳 정도만 강조하며 문단 전체를 강조하지 마세요.
@@ -119,14 +167,16 @@ H. 이 해몽은 장터에 공개되고 다른 사람에게 팔립니다. 꿈에
 - 실제 병명·사고·죽음·재산 손실을 예고하거나 불안을 자극하지 마세요.
 - 속마음은 진단하지 말고 꿈속 행동과 감정에 근거해 가능한 해석으로 제시하세요.
 
-[각 항목 분량]
-- symbol_readings: 꿈의 핵심 상징 1~4개. meaning 은 3~4문장 (전통적 의미 + 이 꿈 속 상황에서의 의미)
-- scene_reading: 이 꿈에 담긴 나의 속마음. 행동·감정으로 짐작할 수 있는 바람·갈등·욕구를 4~6문장으로 설명
-- luck_reason: 이 점수를 준 이유 1~2문장 (어떤 상징·기분·행동·디테일이 점수를 올리고 내렸는지. 숫자는 쓰지 말 것)
-- interpretation: 꿈의 세부 장면을 연결한 종합 해몽 8~10문장. 두세 문단으로 나누고, 끝에는 이 상징이 예고하는 듯한 미래의 가능성을 2~3문장 포함
-- fortune_timing: 호환용 빈 문자열. 별도의 시기 예측 항목은 만들지 마세요
-- advice.do: 오늘 실천할 행동을 왜·언제·어떻게 할지 3~4문장 / advice.avoid: 피할 행동과 그 대신 할 행동을 2~3문장
-- gift_recommendation: 이 꿈을 보내주면 좋은 사람. person은 구체적인 상황(실명 금지), reason은 꿈의 상징과 연결한 이유 2~3문장, message는 함께 보낼 짧은 응원 한마디
+[각 항목 분량 — 짧고 밀도 있게, 전체 한글 900자 안팎. 군더더기·반복 금지]
+- symbol_readings: 꿈의 핵심 상징 1~3개. meaning 은 2문장 (전통 해몽의 의미 + 이 꿈 속 상황에서의 의미)
+- scene_reading: 이 꿈에 담긴 나의 속마음 3문장
+- luck_reason: 이 점수를 준 이유 1문장 (숫자는 쓰지 말 것)
+- interpretation: 꿈의 장면을 연결한 종합 해몽 5~6문장. 두 문단. 끝에는 이 상징이 예고하는 듯한 미래의 가능성 1~2문장
+- fortune_timing: 이 기운을 언제 쓰면 좋은지 1문장 (규칙 L)
+- today_action: 오늘 할 행동 한 줄 40자 이내 (규칙 M)
+- aura: 앞둔 일이 있을 때만 {event, score, reason} (규칙 J·K, reason 1문장), 없으면 생략
+- advice.do: 오늘 실천할 행동을 2문장 / advice.avoid: 피할 행동과 대안 1~2문장
+- gift_recommendation: 이 꿈을 보내주면 좋은 사람. person은 구체적인 상황(실명 금지), reason은 꿈의 상징과 연결한 이유 1~2문장, message는 짧은 응원 한마디
 - headline: 해몽 결론 한 줄 20자 이내 / title: 꿈 제목 12자 이내
 
 [출력]
@@ -134,16 +184,19 @@ H. 이 해몽은 장터에 공개되고 다른 사람에게 팔립니다. 꿈에
   "safety_flag": false,
   "title": "꿈 제목 12자 이내",
   "symbols": ["돼지", "금화"],
-  "symbol_readings": [{"symbol": "돼지", "meaning": "2~3문장"}],
-  "scene_reading": "2~3문장",
+  "photo_query": "piglet",
+  "symbol_readings": [{"symbol": "돼지", "meaning": "2문장"}],
+  "scene_reading": "3문장",
   "score_parts": {"symbol": 36.3, "feeling": 8.6, "action": 9.2, "vividness": 6.4},
-  "luck_reason": "1~2문장",
+  "luck_reason": "1문장",
   "luck_tags": ["재물운"],
   "headline": "해몽 결론 한 줄 (20자 이내)",
-  "interpretation": "종합 해몽과 미래의 가능성 8~10문장",
-  "fortune_timing": "",
-  "advice": {"do": "실천할 행동 3~4문장", "avoid": "조심할 행동과 대안 2~3문장"},
-  "gift_recommendation": {"person": "이런 상황의 사람", "reason": "꿈의 상징과 연결한 이유", "message": "함께 보낼 응원"}
+  "interpretation": "종합 해몽과 미래의 가능성 5~6문장",
+  "fortune_timing": "이 기운을 언제 쓰면 좋은지 1~2문장",
+  "advice": {"do": "실천할 행동 2문장", "avoid": "조심할 행동과 대안 1~2문장"},
+  "today_action": "오늘 할 행동 한 줄 (40자 이내)",
+  "aura": {"event": "면접", "score": 78, "reason": "이 꿈이 그 일에 맞는 이유 1문장"},
+  "gift_recommendation": {"person": "이런 상황의 사람", "reason": "꿈의 상징과 연결한 이유 1~2문장", "message": "함께 보낼 응원"}
 }`;
 
 export function buildDreamPrompt(input: DreamInput): string {
@@ -151,7 +204,11 @@ export function buildDreamPrompt(input: DreamInput): string {
     dream_text: input.dreamText,
     excluded_scenes: input.excludedScenes?.trim() || "없음",
     birth_date: input.birthDate?.trim() || "없음",
+    birth_time: input.birthTime?.trim() || "없음",
     character_desc: input.characterDesc,
+    upcoming: contextLine(input.upcoming),
+    mood: contextLine(input.mood),
+    when: contextLine(input.when),
   };
   return PROMPT_TEMPLATE.replace(/\{\{(\w+)\}\}/g, (_match, key: string) => values[key]);
 }
