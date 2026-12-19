@@ -200,7 +200,7 @@
 - **배포 전 실명 막기** (2026-10-29): 해몽 프롬프트 규칙 H — 꿈에 나온 사람·연예인·학교·회사 이름은 어떤 항목에도 쓰지 않고 "친구", "엄마"처럼 바꿈 (title·headline은 장터에 공개되므로)
 
 ## 배포 (2026-10-29)
-- 주소 **https://mongsang-gage.vercel.app** (Vercel 프로젝트 `yerangeee/mongsang-gage`, 무료 Hobby). **GitHub 연결 없음** → 코드를 고치면 자동 배포가 안 됨.
+- 주소 **https://mongsang-gage.vercel.app** (Vercel 프로젝트 `yerangeee/mongsang-gage`, 무료 Hobby). **GitHub와 연결됨**(2026-12-20 확인) → main에 합치면 1분쯤 뒤 운영 사이트에 자동 배포, 다른 브랜치는 미리보기만. 아래 명령은 자동 배포가 안 될 때만.
   배포: `npx --yes vercel@latest deploy --prod --yes` (샌드박스 밖, 1분쯤). 커밋 후 배포
 - `vercel.json`: `framework: nextjs`(CLI로 만든 프로젝트라 "Other"로 잡혀 404가 났음), 서버 지역 `icn1`(서울, Supabase와 같은 곳). `.vercelignore`로 `.env*` 안 올림
 - Supabase Auth URL: Site URL = 배포 주소, Redirect URLs = `http://localhost:3000/auth/callback` + `https://mongsang-gage.vercel.app/auth/callback`
