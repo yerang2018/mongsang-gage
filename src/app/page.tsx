@@ -4,13 +4,14 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { BEAD_REWARDS, gradeByCode } from "@/lib/grades";
 import InfoTip from "@/app/info-tip";
+import DreamCover from "@/app/dream-cover";
 import Landing from "@/app/landing";
 import TabBar from "@/app/tab-bar";
 
 // 로그인 상태에 따라 매번 다르게 그리는 화면
 export const dynamic = "force-dynamic";
 
-type DreamRow = { id: string; title: string | null; grade: string | null; created_at: string; sale_status: string; symbols: string[] | null };
+type DreamRow = { id: string; title: string | null; grade: string | null; created_at: string; sale_status: string; luck_tags: string[] | null; photo: unknown };
 
 type TradeRow = {
   id: string;
@@ -19,7 +20,7 @@ type TradeRow = {
   price_type: string;
   price: number;
   created_at: string;
-  dream: { title: string | null; luck_tags: string[] | null; headline: string | null } | null;
+  dream: { title: string | null; luck_tags: string[] | null } | null;
 };
 
 const SALE_BADGE: Record<string, string> = { on_sale: "판매 중", sold: "판매 완료" };
@@ -41,13 +42,13 @@ export default async function Home() {
     supabase.rpc("my_summary").single<{ bead_balance: number }>(),
     supabase
       .from("dreams")
-      .select("id, title, grade, created_at, sale_status, symbols")
+      .select("id, title, grade, created_at, sale_status, luck_tags, photo")
       .eq("original_owner_id", user.id)
       .order("created_at", { ascending: false })
       .limit(20),
     supabase
       .from("trades")
-      .select("id, seller_id, buyer_id, price_type, price, created_at, dream:dreams(title, luck_tags, headline)")
+      .select("id, seller_id, buyer_id, price_type, price, created_at, dream:dreams(title, luck_tags)")
       .or(`seller_id.eq.${user.id},buyer_id.eq.${user.id}`)
       .order("created_at", { ascending: false })
       .returns<TradeRow[]>()
@@ -85,7 +86,7 @@ export default async function Home() {
         href="/dreams/new"
         className="mt-5 block w-full rounded-lg bg-moon py-4 text-center font-cute text-lg text-night active:scale-[0.98]"
       >
-        내 꿈 팔기
+        꿈 적고 해몽받기
       </Link>
 
       {/* 꿈 구슬 잔액과 충전 */}
@@ -131,8 +132,8 @@ export default async function Home() {
         )}
       </section>
       {selling.length > 0 && <DreamList title="판매 중인 꿈" showSale dreams={selling} empty="" />}
-      {kept.length > 0 && <DreamList title="이전 꿈 기록" dreams={kept} empty="" />}
-      {(myDreams ?? []).length === 0 && <p className="mt-8 text-center text-sm text-white/60">아직 기록한 꿈이 없어요. 첫 꿈을 올려 보세요!</p>}
+      {kept.length > 0 && <DreamList title="소장 중인 꿈" dreams={kept} empty="" />}
+      {(myDreams ?? []).length === 0 && <p className="mt-8 text-center text-sm text-white/60">아직 적은 꿈이 없어요. 어젯밤 꿈부터 적어 보세요.</p>}
 
       <TabBar />
     </div>
@@ -157,7 +158,7 @@ function TradeList({ id, title, trades, selling = false }: { id: string; title: 
         <span className="text-xs text-white/65">{trades.length}건</span>
       </div>
       {trades.length === 0 ? (
-        <p className="py-5 text-sm text-white/60">{selling ? "아직 판매가 완료된 꿈이 없어요." : "아직 구매한 꿈이 없어요."}</p>
+        <p className="py-5 text-sm text-white/60">{selling ? "아직 판 꿈이 없어요." : "아직 산 꿈이 없어요."}</p>
       ) : (
         <ul className="divide-y divide-white/10">
           {trades.map((trade) => (
@@ -169,7 +170,6 @@ function TradeList({ id, title, trades, selling = false }: { id: string; title: 
                   <p className="text-right text-base font-medium text-moon">{trade.price_type === "beads" ? `${trade.price.toLocaleString()}구슬` : "응원 거래"}</p>
                 </div>
                 <p className="mt-2 text-xs text-white/60">{trade.dream?.luck_tags?.length ? trade.dream.luck_tags.join(" · ") : "기운 정보 없음"}</p>
-                {trade.dream?.headline && <p className="mt-3 text-sm leading-relaxed text-white/70">{trade.dream.headline}</p>}
               </Link>
             </li>
           ))}
@@ -191,6 +191,7 @@ function DreamList({ id, title, dreams, empty, showSale }: { id?: string; title:
           {dreams.map((d) => (
             <li key={d.id}>
               <Link href={`/dreams/${d.id}`} className="flex items-center gap-3 py-3 active:bg-white/5">
+                <DreamCover id={d.id} title={d.title ?? ""} photo={d.photo} tags={d.luck_tags} size="mini" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate">{d.title ?? "제목 없는 꿈"}</span>
                   <span className="block text-xs text-white/65">

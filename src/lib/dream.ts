@@ -31,6 +31,8 @@ export const DreamAISchema = z.object({
   safety_flag: z.boolean(),
   title: z.string(),
   symbols: z.array(z.string()),
+  // 꿈 표지 사진을 찾을 영어 낱말 (src/lib/photo.ts). DB에는 저장하지 않음. 빠져도 해몽은 정상
+  photo_query: z.string().optional(),
   symbol_readings: ReadingSchema.shape.symbol_readings,
   scene_reading: z.string(),
   score_parts: z.object({ symbol: z.number(), feeling: z.number(), action: z.number(), vividness: z.number() }),
@@ -154,6 +156,10 @@ N. 전통 해몽 전문가가 직접 봐 주는 듯한 말맛을 적극 쓰세�
    "예부터 ~하면 ~라고 풀었어요"처럼 전통 해몽의 관점을 먼저 짚고, 그다음 이 꿈의 구체적인 상황에 맞춰 풀어 주세요.
    interpretation 에는 이런 전통 해몽 표현을 2회 이상, 상징 풀이마다 1회씩 넣으세요. 단 "~할 것입니다" 같은 단정과 "보장·반드시"는 여전히 금지입니다.
 
+O. photo_query 는 이 꿈의 표지 사진을 찾을 영어 검색어입니다. 꿈에서 가장 중심이 되는 동물·사물·풍경 하나를 쉬운 영어 1~2낱말로 쓰세요
+   (예: koi fish / piglet / night sea / cherry blossom / gold glitter). 사람·얼굴·몸은 쓰지 말고 그 장면의 장소나 풍경으로 바꾸세요(할머니 → country house).
+   이름·학교·회사·상표는 금지이고, 무섭거나 잔인한 장면은 하늘·바다·숲·달 같은 차분한 풍경으로 바꾸세요.
+
 [표현과 강조]
 - 핵심 문구만 **이렇게** 감싸세요. 종합 풀이에 2~3곳, 다른 항목은 1곳 정도만 강조하며 문단 전체를 강조하지 마세요.
 - title, headline, symbols, gift_recommendation.person과 message에는 강조 기호를 넣지 마세요.
@@ -178,6 +184,7 @@ N. 전통 해몽 전문가가 직접 봐 주는 듯한 말맛을 적극 쓰세�
   "safety_flag": false,
   "title": "꿈 제목 12자 이내",
   "symbols": ["돼지", "금화"],
+  "photo_query": "piglet",
   "symbol_readings": [{"symbol": "돼지", "meaning": "2문장"}],
   "scene_reading": "3문장",
   "score_parts": {"symbol": 36.3, "feeling": 8.6, "action": 9.2, "vividness": 6.4},

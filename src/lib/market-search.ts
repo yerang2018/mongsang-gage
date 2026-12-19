@@ -14,6 +14,16 @@ export function resolveMarketGrade(value?: string): GradeCode | null {
   return grade ? grade.code : null;
 }
 
+// 장터 주소 만들기: 정렬·검색어·등급을 유지해요. 검색하면 등급순이 기본이라, 이때는 최신순도 주소에 남겨요
+export function marketHref({ sort = DEFAULT_MARKET_SORT, query, grade }: { sort?: MarketSort; query?: string; grade?: string | null } = {}): string {
+  const params = new URLSearchParams();
+  const q = normalizeMarketQuery(query);
+  if (q) params.set("q", q);
+  if (sort !== DEFAULT_MARKET_SORT || q) params.set("sort", sort);
+  if (grade) params.set("grade", grade);
+  return params.size ? `/market?${params}` : "/market";
+}
+
 export function normalizeMarketQuery(value: unknown): string {
   return typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, MARKET_QUERY_LIMIT) : "";
 }

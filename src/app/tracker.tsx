@@ -11,6 +11,7 @@ const PAGES: [RegExp, string][] = [
   [/^\/market/, "market"],
   [/^\/sale\//, "sale"],
   [/^\/example/, "example"],
+  [/^\/guide/, "guide"],
   [/^\/g\//, "gift"],
   [/^\/beads/, "beads"],
   [/^\/onboarding/, "onboarding"],

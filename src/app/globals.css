@@ -121,25 +121,6 @@ main:has(.kk-buybar) { padding-bottom: calc(7rem + env(safe-area-inset-bottom));
   border-radius: 12px;
 }
 
-.kk-market-list > li > a > :first-child {
-  width: 88px;
-  height: 88px;
-  border-radius: 12px;
-}
-
-.kk-market-list > li > a > div > p:first-child {
-  flex-wrap: wrap;
-  row-gap: 6px;
-}
-
-.kk-market-list > li > a > div > p:first-child > span:first-child {
-  flex-basis: 100%;
-  line-height: 1.5;
-}
-
-.kk-market-list > li > a > div > p:last-child {
-  font-size: 12px;
-}
 
 .kk-market-recent > section {
   margin-top: 28px;
@@ -157,8 +138,7 @@ main:has(.kk-buybar) { padding-bottom: calc(7rem + env(safe-area-inset-bottom));
   }
 
   .kk-market-list > li > a > :first-child {
-    width: 72px;
-    height: 72px;
+    width: 60px;
   }
 }
 
@@ -169,60 +149,6 @@ main:has(.kk-buybar) { padding-bottom: calc(7rem + env(safe-area-inset-bottom));
   padding-bottom: 0;
   border: 0;
   background: transparent;
-}
-
-/* 운의 이름 대신, 지금 꿈을 고르는 마음을 한눈에 보여 줘요. */
-.kk-market-wishes {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.kk-market-wish {
-  display: flex;
-  min-height: 56px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 10px 12px;
-  border: 1px solid #e9e4f4;
-  border-radius: 12px;
-  background: #fcfbfe;
-  color: #514b64;
-  font-size: 14px;
-  line-height: 1.55;
-  text-align: center;
-  transition: background-color 150ms ease, border-color 150ms ease;
-}
-
-.kk-market-wish:hover {
-  border-color: #c5b7eb;
-  background: #f5f1fc;
-}
-
-.kk-market-wish[aria-current="page"] {
-  border-color: var(--color-moon);
-  background: var(--color-moon);
-  color: var(--background);
-  font-weight: 700;
-}
-
-.kk-market-wish-story {
-  margin-top: 20px;
-  padding: 20px;
-  border-radius: 16px;
-  background: #f7f4fc;
-}
-
-@media (max-width: 359px) {
-  .kk-market-wish {
-    min-height: 64px;
-    font-size: 12px;
-  }
-
-  .kk-market-wish-story {
-    padding: 16px;
-  }
 }
 
 /* 첫 방문 화면은 소개와 시작 버튼에 집중해요. */
@@ -236,10 +162,6 @@ main:has(.kk-onboarding) > p { display: none; }
 .kk-my .kk-profile { margin-top: 24px; }
 .kk-my .kk-shortcuts { border-color: #eeeaf1; }
 .kk-my .kk-records { margin-top: 28px; }
-.kk-market-wishes { margin-top: 12px; }
-.kk-market-wish { background: #fcfbfd; border-color: #e8e2ed; color: #554a60; font-size: 13px; }
-.kk-market-wish:hover { background: #f5f2f7; border-color: #c6bccf; }
-.kk-market-wish-story { background: #f7f4f9; }
 .kk-market-list > li > a { padding-top: 18px; padding-bottom: 18px; }
 
 /* 모든 버튼·버튼처럼 생긴 링크: 누르면 살짝 작아지고 어두워지는 효과 */

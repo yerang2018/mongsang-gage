@@ -3,6 +3,7 @@ import { DEFAULT_CHARACTER_DESC, readingOf } from "@/lib/dream";
 import { DreamInputSchema, type DreamRequestInput } from "@/lib/dream-input";
 import { GeminiBusyError, GeminiError, interpretDream, isGeminiConfigured, type DreamProgress } from "@/lib/gemini";
 import { gradeForScore } from "@/lib/grades";
+import { findDreamPhoto } from "@/lib/photo";
 import { createAdminClient, isAdminConfigured } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -84,13 +85,15 @@ async function interpretAndSave(
   // 힘든 꿈: 저장하지 않고 위로의 말만
   if (ai.safety_flag) return { type: "safety" };
 
+  // 해몽은 언제나 "소장"(나만 보기)으로 저장하고, 장터에 올릴지는 결과를 본 뒤 본인이 골라요 (2026-12-20)
   const grade = gradeForScore(ai.luck_score);
-  const { data, error } = await createAdminClient()
-    .rpc("record_market_dream", {
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .rpc("record_dream", {
       p_owner: userId,
       p_text: input.dreamText,
       p_excluded_scenes: input.excludedScenes || null,
-      p_price: grade.price,
+      p_visibility: "private",
       p_title: ai.title,
       p_symbols: ai.symbols,
       p_luck_score: ai.luck_score,
@@ -107,6 +110,13 @@ async function interpretAndSave(
   if (error || !data) {
     console.error("record_dream error", error);
     return { type: "error", error: "꿈을 저장하지 못했어요." };
+  }
+
+  // 꿈 표지 사진 (최대 3.5초). 못 찾거나 저장이 안 돼도 해몽 결과는 그대로 보여 주고, 표지는 직접 그린 달밤 그림이 대신해요
+  const photo = await findDreamPhoto(ai.photo_query, data.dream_id);
+  if (photo) {
+    const { error: photoError } = await admin.from("dreams").update({ photo }).eq("id", data.dream_id);
+    if (photoError) console.warn("꿈 표지 저장 실패", photoError.message);
   }
   return { type: "done", id: data.dream_id, beadsAwarded: data.beads_awarded };
 }

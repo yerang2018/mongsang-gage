@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { DreamStreamEvent } from "@/app/api/dreams/route";
-import PledgeCheck from "@/app/pledge-check";
 import SafetyNotice from "@/app/safety-notice";
 import { BEAD_REWARDS } from "@/lib/grades";
 import DreamWaiting, { type LiveReading } from "./dream-waiting";
@@ -22,7 +21,6 @@ export default function NewDreamPage() {
   const [upcoming, setUpcoming] = useState<Upcoming | "">("");
   const [mood, setMood] = useState<Mood | "">("");
   const [when, setWhen] = useState<When | "">("");
-  const [pledged, setPledged] = useState(false);
   const [loading, setLoading] = useState(false);
   const [live, setLive] = useState<LiveReading>(EMPTY_LIVE);
   const [error, setError] = useState("");
@@ -45,7 +43,6 @@ export default function NewDreamPage() {
   }
 
   async function submit() {
-    if (!pledged) { setError("판매 서약에 체크해 주세요."); return; }
     if (!isValidBirthDate(birthDate)) {
       setError("생년월일을 확인해 주세요.");
       return;
@@ -60,7 +57,7 @@ export default function NewDreamPage() {
         headers: { "Content-Type": "application/json" },
         // 4컷 그림 보류 중이라 "그리지 않을 장면" 칸은 숨기고 빈 값으로 보냄
         body: JSON.stringify({
-          dreamText, excludedScenes: "", birthDate, ...(birthTime && { birthTime }), visibility: "shared", pledge: pledged,
+          dreamText, excludedScenes: "", birthDate, ...(birthTime && { birthTime }),
           // 고르지 않은 질문은 보내지 않아요
           ...(upcoming && { upcoming }), ...(mood && { mood }), ...(when && hasUpcomingEvent(upcoming) && { when }),
         }),
@@ -120,47 +117,50 @@ export default function NewDreamPage() {
       />
       <p className="text-right text-xs text-white/60">{len}/2000</p>
 
-      <p className="mt-8 font-title text-lg font-bold">해몽을 내 상황에 맞춰 드릴게요</p>
       <ChoiceChips label="요즘 가장 앞둔 일은?" hint="(선택)" options={UPCOMING_OPTIONS} value={upcoming} onChange={setUpcoming} />
-      <ChoiceChips label="그 꿈에서 느낀 기분은?" hint="(선택)" options={MOOD_OPTIONS} value={mood} onChange={setMood} />
       {hasUpcomingEvent(upcoming) && <ChoiceChips label="그 일은 언제쯤이에요?" hint="(선택)" options={WHEN_OPTIONS} value={when} onChange={setWhen} />}
 
-      <label className="mt-8 block text-sm text-white/70">
-        생년월일 <span className="text-white/60">(양력, 선택)</span>
-        <input
-          type="date"
-          value={birthDate}
-          onChange={(e) => setBirthDate(e.target.value)}
-          min="1900-01-01"
-          max={todayInKorea()}
-          className="mt-2 min-h-12 w-full min-w-0 rounded-xl bg-white/10 px-4 py-3 text-base outline-none ring-moon/60 focus:ring-2"
-        />
-      </label>
-      <label className="mt-4 block text-sm text-white/70">
-        태어난 시간 <span className="text-white/60">(선택)</span>
-        <input
-          type="time"
-          value={birthTime}
-          onChange={(e) => setBirthTime(e.target.value)}
-          aria-describedby="birth-date-help"
-          className="mt-2 min-h-12 w-full min-w-0 rounded-xl bg-white/10 px-4 py-3 text-base outline-none ring-moon/60 focus:ring-2"
-        />
-      </label>
-      <p id="birth-date-help" className="mt-2 text-xs leading-relaxed text-white/60">입력한 생년월일과 태어난 시간은 프로필에 저장하지 않아요.</p>
+      {/* 안 적어도 되는 칸은 접어 둠 (2026-12-20 "단순하게") */}
+      <details className="mt-6 rounded-xl border border-white/10 px-4">
+        <summary className="flex min-h-12 cursor-pointer items-center text-sm text-white/75">더 자세한 해몽을 원하면 (선택)</summary>
+        <div className="pb-5">
+          <ChoiceChips label="그 꿈에서 느낀 기분은?" options={MOOD_OPTIONS} value={mood} onChange={setMood} />
+          <label className="mt-6 block text-sm text-white/70">
+            생년월일 (양력)
+            <input
+              type="date"
+              value={birthDate}
+              onChange={(e) => setBirthDate(e.target.value)}
+              min="1900-01-01"
+              max={todayInKorea()}
+              className="mt-2 min-h-12 w-full min-w-0 rounded-xl bg-white/10 px-4 py-3 text-base outline-none ring-moon/60 focus:ring-2"
+            />
+          </label>
+          <label className="mt-4 block text-sm text-white/70">
+            태어난 시간
+            <input
+              type="time"
+              value={birthTime}
+              onChange={(e) => setBirthTime(e.target.value)}
+              aria-describedby="birth-date-help"
+              className="mt-2 min-h-12 w-full min-w-0 rounded-xl bg-white/10 px-4 py-3 text-base outline-none ring-moon/60 focus:ring-2"
+            />
+          </label>
+          <p id="birth-date-help" className="mt-2 text-xs text-white/60">생년월일과 시간은 저장하지 않아요.</p>
+        </div>
+      </details>
 
-      <p className="mt-5 text-sm text-white/60">판매 가능한 꿈은 해몽 후 장터에 자동으로 올라가요. 원문과 자세한 해몽은 구매자에게만 공개돼요.</p>
-
-      <div className="mt-4"><PledgeCheck checked={pledged} onChange={setPledged} /></div>
       <button
         type="button"
         onClick={submit}
-        disabled={loading || len < 10 || !pledged}
+        disabled={loading || len < 10}
         className="mt-6 w-full rounded-2xl bg-moon py-4 font-cute text-lg text-night active:scale-[0.98] disabled:opacity-40"
       >
-        {loading ? "꿈에 남은 징조를 읽는 중" : `해몽받기, 구슬 +${BEAD_REWARDS.dreamRecord}`}
+        {loading ? "꿈에 남은 징조를 읽는 중" : "해몽받기"}
       </button>
       {error && <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-600">{error}</p>}
-      <p className="mt-3 text-center text-xs text-white/60">꿈 기록 구슬은 하루 3번까지 받아요</p>
+      <p className="mt-3 text-center text-sm leading-relaxed break-keep text-white/70">해몽은 나만 볼 수 있어요. 팔지 말지는 결과를 보고 골라요.</p>
+      <p className="mt-1 text-center text-xs text-white/60">꿈을 적으면 구슬 {BEAD_REWARDS.dreamRecord}개 (하루 {BEAD_REWARDS.dreamRecordDailyLimit}번까지)</p>
     </div>
   );
 }

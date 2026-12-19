@@ -15,12 +15,12 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://mongsang-gage.verc
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "몽상가게 | 꿈을 사고파는 곳",
-  description: "꿈을 사고파는 곳, 좋은 기운이 오가는 곳. 좋은 기운이 필요한 날, 마음에 드는 꿈을 골라보세요.",
+  title: "몽상가게 | 꿈 해몽받고 사고파는 곳",
+  description: "꿈을 적으면 해몽해 드리고, 좋은 꿈은 사고팔 수 있어요.",
   // 카톡·문자 링크 미리보기. 그림은 opengraph-image.tsx (판매 카드·꿈 구해요는 각자 그림)
   openGraph: {
-    title: "몽상가게 | 꿈을 사고파는 곳",
-    description: "꿈을 사고파는 곳, 좋은 기운이 오가는 곳. 좋은 기운이 필요한 날, 마음에 드는 꿈을 골라보세요.",
+    title: "몽상가게 | 꿈 해몽받고 사고파는 곳",
+    description: "꿈을 적으면 해몽해 드리고, 좋은 꿈은 사고팔 수 있어요.",
     siteName: "몽상가게",
     locale: "ko_KR",
     type: "website",

@@ -11,8 +11,6 @@ export const DreamInputSchema = z.object({
   mood: z.enum(MOOD_OPTIONS).optional(),
   when: z.enum(WHEN_OPTIONS).optional(),
   birthTime: z.string().trim().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "태어난 시간을 확인해 주세요.").optional().or(z.literal("")).default(""),
-  pledge: z.literal(true, { error: "판매 서약에 체크해 주세요." }),
-  visibility: z.enum(["private", "shared"]).default("private"),
 });
 
 export type DreamRequestInput = z.infer<typeof DreamInputSchema>;

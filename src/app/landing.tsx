@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { BEAD_REWARDS } from "@/lib/grades";
@@ -12,6 +13,8 @@ const ADJECTIVES = ["포근한", "반짝이는", "졸린", "다정한", "느긋�
 const ANIMALS = ["고양이", "여우", "토끼", "곰", "다람쥐", "펭귄", "수달", "부엉이", "사슴", "고래"];
 const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
 const suggestNickname = () => `${pick(ADJECTIVES)}${pick(ANIMALS)}${Math.floor(Math.random() * 90) + 10}`;
+
+const STEPS = ["어젯밤 꿈을 적어요", "해몽과 등급을 받아요", "나만 간직하거나 장터에서 팔아요"];
 
 // 첫 화면: 서비스 소개 + [카카오로 시작하기] + [게스트로 들어가기].
 // 카카오로 로그인한 뒤 닉네임이 아직 없으면 같은 화면에서 이어서 닉네임을 받음 (예전 두 번째 화면 '/onboarding'을 합침, 2026-11-17)
@@ -120,17 +123,25 @@ function LandingBody({ mode, guest }: { mode: "login" | "nickname"; guest: boole
         </h1>
         {mode === "login" ? (
           <>
-            <p className="mt-6 text-base leading-8 break-keep text-white/65">
-              꿈을 사고파는 곳,
+            <p className="mt-5 font-title text-xl leading-relaxed break-keep">
+              꿈을 적으면 해몽해 드려요.
               <br />
-              좋은 기운이 오가는 곳.
+              좋은 꿈은 사고팔 수 있어요.
             </p>
-            <p className="mt-4 text-sm text-white/65">중요한 날 앞둔 친구에게, 좋은 꿈 한 장</p>
+            {/* 2026-12-20 "뭔 앱인지 잘 모르겠다는 후기" → 하는 일을 순서대로 세 줄 */}
+            <ol className="mt-8 space-y-3 text-left">
+              {STEPS.map((step, i) => (
+                <li key={step} className="flex items-center gap-3 text-base break-keep">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-moon/10 font-title text-moon">{i + 1}</span>
+                  {step}
+                </li>
+              ))}
+            </ol>
             <button
               type="button"
               onClick={kakaoLogin}
               disabled={saving}
-              className="mt-12 min-h-14 w-full rounded-xl bg-[#FEE500] px-5 py-4 text-base font-medium text-[#191919] transition-opacity hover:opacity-90 active:opacity-80 disabled:opacity-40"
+              className="mt-9 min-h-14 w-full rounded-xl bg-[#FEE500] px-5 py-4 text-base font-medium text-[#191919] transition-opacity hover:opacity-90 active:opacity-80 disabled:opacity-40"
             >
               {saving ? "연결하는 중…" : "카카오로 시작하기"}
             </button>
@@ -142,6 +153,10 @@ function LandingBody({ mode, guest }: { mode: "login" | "nickname"; guest: boole
             >
               게스트로 들어가기
             </button>
+            <p className="mt-4 flex justify-center gap-5 text-sm">
+              <Link href="/guide" className="inline-flex min-h-11 items-center text-moon underline underline-offset-4">사용방법</Link>
+              <Link href="/market" className="inline-flex min-h-11 items-center text-moon underline underline-offset-4">장터 구경하기</Link>
+            </p>
             {error && <p role="alert" className="mt-4 text-sm text-red-600">{error}</p>}
           </>
         ) : (

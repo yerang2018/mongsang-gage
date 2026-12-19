@@ -17,7 +17,9 @@ async function main() {
   const db = new PGlite();
   await db.exec(SUPABASE_STUB);
   const dir = "supabase/migrations";
-  for (const f of (await fs.readdir(dir)).sort()) {
+  // 0022(여러 명에게 팔기)는 규칙을 바꾸므로, 먼저 0021까지로 예전 규칙을 검사하고 맨 끝에서 0022를 얹어 새 규칙을 검사
+  const files = (await fs.readdir(dir)).sort();
+  for (const f of files.filter((name) => name < "0022")) {
     const sql = await fs.readFile(`${dir}/${f}`, "utf8");
     await db.exec(sql);
     await db.exec(sql); // 두 번 실행해도 괜찮은지
@@ -573,6 +575,77 @@ async function main() {
     try { await autoRecord("A", 100); } finally { await db.exec("reset role"); }
   });
 
+  // ───── 여러 명에게 팔기·베스트셀러 (0022): 데이터가 있는 상태에서 얹어도 기존 거래·잔액은 그대로 ─────
+  const snapshot = async () => (await db.query<{ t: number; l: string; s: string }>(
+    "select (select count(*)::int from public.trades) as t, (select coalesce(sum(delta),0)::text from public.bead_ledger) as l, (select string_agg(id::text || sale_status || owner_id::text, ',' order by id) from public.dreams) as s")).rows[0];
+  const before22 = await snapshot();
+  for (const f of files.filter((name) => name >= "0022")) {
+    const sql = await fs.readFile(`${dir}/${f}`, "utf8");
+    await db.exec(sql);
+    await db.exec(sql);
+    console.log("OK", f);
+  }
+  check("0022를 넣어도 기존 꿈·거래·구슬은 그대로", JSON.stringify(before22) === JSON.stringify(await snapshot()));
+
+  const person = async (n: number, name: string) => {
+    const id = `dddddddd-0000-0000-0000-00000000000${n}`;
+    await db.exec(`insert into auth.users (id) values ('${id}')`);
+    await as(id);
+    await db.exec(`select public.set_nickname('${name}')`);
+    await db.exec(`insert into public.bead_ledger (user_id, delta, reason, ref_key) values ('${id}', 1000, 'test_adjust', 'many')`);
+    return id;
+  };
+  const [S, P1, P2, P3] = [await person(1, "판매자일"), await person(2, "구매자일"), await person(3, "구매자이"), await person(4, "구경꾼일")];
+  const hit = await dream(S, "A", "private");
+  await list(S, hit, "beads", 100);
+  const [s0, p10] = [await balance(S), await balance(P1)];
+  const t1 = await buy(P1, hit, null);
+  const t2 = await buy(P2, hit, null);
+  check("같은 꿈을 두 명이 삼 (거래 두 개)", !!t1 && !!t2 && t1 !== t2);
+  check("팔릴 때마다 판매자 +100 (두 번 = 200), 구매자는 -100", (await balance(S)) - s0 === 200 && p10 - (await balance(P1)) === 100);
+  await expectFail("같은 사람이 같은 꿈을 또 사기", () => buy(P1, hit, null));
+  await expectFail("내 꿈을 내가 사기", () => buy(S, hit, null));
+  const hitRow = (await db.query<{ sale_status: string; mine: boolean }>("select sale_status, owner_id = $2 as mine from public.dreams where id = $1", [hit, S])).rows[0];
+  check("팔려도 장터에 그대로, 꿈의 주인은 꾼 사람", hitRow.sale_status === "on_sale" && hitRow.mine && (await onMarket(hit)));
+  const { n: many } = (await db.query<{ n: number }>("select public.dream_sales_count($1) as n", [hit])).rows[0];
+  check("이 꿈을 산 사람 2명", many === 2, many);
+
+  // 원문: 산 사람·꾼 사람만 (DB 보안 규칙으로 확인)
+  await db.exec("grant select on public.dreams, public.trades to authenticated, anon");
+  const readable = async (who: string, role = "authenticated") => {
+    await as(who);
+    await db.exec(`set role ${role}`);
+    try { return (await db.query("select text from public.dreams where id = $1", [hit])).rows.length === 1; } finally { await db.exec("reset role"); }
+  };
+  check("원문은 산 사람 둘 다 봄", (await readable(P1)) && (await readable(P2)));
+  check("원문은 꾼 사람도 봄", await readable(S));
+  check("원문은 안 산 사람·로그인 안 한 사람은 못 봄", !(await readable(P3)) && !(await readable("", "anon")));
+  await as(P1);
+  check("산 사람마다 자기 증서", (await db.query("select 1 from public.trade_certificate($1)", [t1])).rows.length === 1 && (await db.query("select 1 from public.trade_certificate($1)", [t2])).rows.length === 0);
+  check("산 사람마다 선물 하나씩", (await gift(P1, "luck_set", hit)).length === 64 && (await gift(P2, "luck_set", hit)).length === 64);
+
+  // 베스트셀러: 많이 팔린 순, 지금 살 수 있는 꿈만
+  const less = await dream(S, "A", "private");
+  await list(S, less, "beads", 100);
+  await buy(P1, less, null);
+  const best = async () => (await db.query<{ dream_id: string; sales_count: number; seller_nickname: string }>("select * from public.market_bestsellers()")).rows;
+  const top = await best();
+  check("베스트셀러 1위는 2명이 산 꿈, 닉네임 가림, 원문 없음", top[0].dream_id === hit && top[0].sales_count === 2 && top[0].seller_nickname.includes("*") && !("text" in top[0]), top);
+  check("한 명이 산 꿈은 그 아래", top.findIndex((r) => r.dream_id === less) > 0);
+  check("예전에 팔린 꿈(판매 완료)은 베스트셀러에 안 나옴", !top.some((r) => r.dream_id === aDream));
+  const inNews = async () => (await db.query("select 1 from public.market_recent_sales() where dream_id = $1", [hit])).rows.length > 0;
+  check("파는 동안은 최근 거래 소식에 나옴", await inNews());
+  await db.query("update public.dreams set sale_status = 'none', visibility = 'private' where id = $1", [hit]); // 판매 그만하기(소장으로 바꾸기)
+  check("소장으로 바꾸면 장터·베스트셀러에서 빠지고, 산 사람은 계속 봄", !(await onMarket(hit)) && !(await best()).some((r) => r.dream_id === hit) && (await readable(P1)));
+  check("소장으로 바꾸면 최근 거래 소식에서도 빠짐", !(await inNews()));
+  await expectFail("소장으로 바꾼 꿈 사기", () => buy(P3, hit, null));
+  await list(S, hit, "beads", 100);
+  check("다시 팔 수 있음", await onMarket(hit));
+
+  // 하루 30번 안전선
+  await db.exec(`insert into auth.users (id) select ('eeeeeeee-0000-0000-0000-' || lpad(g::text, 12, '0'))::uuid from generate_series(1, 27) g`);
+  await db.exec(`insert into public.trades (dream_id, seller_id, buyer_id, price_type, price) select '${hit}', '${S}', ('eeeeeeee-0000-0000-0000-' || lpad(g::text, 12, '0'))::uuid, 'beads', 100 from generate_series(1, 27) g`);
+  await expectFail("하루 30번 넘게 팔기", () => buy(P3, hit, null));
 }
 
 main().catch((e) => {

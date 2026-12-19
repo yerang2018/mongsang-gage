@@ -26,14 +26,19 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (grade.priceType === "none") return NextResponse.json({ error: "액땜몽은 팔 수 없어요." }, { status: 400 });
 
   const admin = createAdminClient();
+  // 소장(나만 보기) → 판매. 공개 여부만으로는 아무에게도 안 보이고, 아래 등록까지 되어야 장터에 나와요. 실패하면 되돌려요
+  const setVisibility = (visibility: "private" | "shared") =>
+    admin.from("dreams").update({ visibility }).eq("id", id).eq("original_owner_id", user.id).eq("sale_status", "none");
+  await setVisibility("shared");
   const { data, error } = await admin.rpc("list_dream_for_sale", {
     p_seller: user.id,
     p_dream: id,
     p_price_type: grade.priceType,
     p_price: grade.price,
   });
+  if (error) await setVisibility("private");
   if (error) {
-    // P0001 = DB 함수가 일부러 낸 안내 문구 (예: "오늘은 이미 꿈을 3번 팔았어요")
+    // P0001 = DB 함수가 일부러 낸 안내 문구 (예: "오늘은 꿈을 30번이나 팔았어요")
     if (error.code === "P0001") return NextResponse.json({ error: error.message }, { status: 400 });
     console.error("list_dream_for_sale error", error);
     return NextResponse.json({ error: "판매 등록에 실패했어요. 다시 시도해 주세요." }, { status: 500 });
