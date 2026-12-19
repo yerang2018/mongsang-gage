@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import MoonMark from "@/app/moon-mark";
 import { track } from "@/lib/track-client";
 
 // 가짜 문: 아직 안 만든 기능의 버튼. 누르면 "곧 열려요" 창이 뜨고 /api/track → events에 기록(type 'fake_door')
@@ -34,10 +35,10 @@ export default function FakeDoor({
           aria-modal="true"
           aria-label="곧 열려요"
           onClick={() => setOpen(false)}
-          className="fixed inset-0 z-50 flex items-end justify-center bg-background/70 p-5 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-background/80 p-5"
         >
           <div onClick={(e) => e.stopPropagation()} className="kk-fade-up w-full max-w-sm rounded-3xl bg-night p-6 text-center shadow-2xl">
-            <p className="kk-float text-4xl">🌙</p>
+            <MoonMark size={40} className="kk-float mx-auto text-moon" />
             <p className="mt-3 font-cute text-2xl text-moon">곧 열려요!</p>
             <p className="mt-2 text-sm leading-relaxed break-keep text-white/70">
               <b className="text-white">{feature}</b> 기능을 준비하고 있어요.

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { isValidBirthDate, todayInKorea } from "../src/lib/birth-date";
 import { DreamInputSchema } from "../src/lib/dream-input";
-import { buildDreamPrompt, buildReadingPrompt, DreamAISchema } from "../src/lib/dream";
+import { auraScoreOf, buildDreamPrompt, buildReadingPrompt, DreamAISchema, readingOf, type DreamAI } from "../src/lib/dream";
 
 assert.equal(todayInKorea(new Date("2026-11-08T16:00:00Z")), "2026-11-09");
 assert.equal(isValidBirthDate("", "2026-11-09"), true);
@@ -34,3 +34,38 @@ assert.ok(withoutDate.includes("- 생년월일(양력, 선택): 없음"));
 const reading = buildReadingPrompt({ dreamText, title: "돼지 꿈", gradeName: "길몽", score: 75, headline: "좋은 기운", interpretation: "예시 풀이" });
 assert.ok(reading.includes('"징조"'));
 console.log("PASS: optional/full birth date, invalid/future date rejection, old-client compatibility, prompt substitution, and removed lucky fields");
+
+// 2026-11-20: 해몽 전 질문 3개, 쓰는 때·오늘 할 행동 한 줄, 기운 점수
+const base = { dreamText: "돼지가 금화를 물고 집으로 들어왔어요", pledge: true as const };
+assert.equal(DreamInputSchema.safeParse(base).success, true); // 질문은 모두 건너뛸 수 있음
+assert.equal(DreamInputSchema.safeParse({ ...base, upcoming: "면접", mood: "벅차고 행복했어요", when: "이번 주" }).success, true);
+assert.equal(DreamInputSchema.safeParse({ ...base, upcoming: "내 전화번호는 010" }).success, false); // 자유 입력은 받지 않음
+const ctxPrompt = buildDreamPrompt({ dreamText, characterDesc: "test", upcoming: "면접", mood: "덤덤했어요", when: "이번 주" });
+assert.ok(ctxPrompt.includes("- 요즘 가장 앞둔 일(선택): 면접"));
+assert.ok(ctxPrompt.includes("- 꿈에서 느낀 기분(선택): 덤덤했어요"));
+assert.ok(ctxPrompt.includes("- 그 일까지 남은 때(선택): 이번 주"));
+assert.ok(withoutDate.includes("- 요즘 가장 앞둔 일(선택): 없음"));
+assert.equal(auraScoreOf(100), 98);
+assert.equal(auraScoreOf(3), 20);
+assert.equal(auraScoreOf(Number.NaN), 50);
+const ai: DreamAI = {
+  safety_flag: false, title: "t", symbols: ["돼지"], symbol_readings: [{ symbol: "돼지", meaning: "m" }], scene_reading: "s",
+  score_parts: { symbol: 40, feeling: 8, action: 9, vividness: 5 }, luck_reason: "r", luck_tags: ["합격운"], headline: "h", interpretation: "i",
+  fortune_timing: "면접 전날 밤에 떠올려 보세요", advice: { do: "d", avoid: "a" }, today_action: " 예상 질문 하나에 1분 답해 보기 ",
+  aura: { event: "면접", score: 120, reason: "맞아요" }, gift_recommendation: { person: "p", reason: "r", message: "m" },
+};
+assert.equal(readingOf(ai, "면접").aura?.score, 98);
+assert.equal(readingOf(ai, "면접").today_action, "예상 질문 하나에 1분 답해 보기");
+assert.equal(readingOf(ai, undefined).aura, undefined); // 앞둔 일을 고르지 않았으면 점수 없음
+assert.equal(readingOf(ai, "평범한 일상").aura, undefined);
+console.log("PASS: pre-reading questions, usage timing, today action, aura score");
+
+// 2026-11-20: 태어난 시간, 전통 해몽 말투, 짧은 분량
+assert.equal(DreamInputSchema.safeParse({ ...base, birthTime: "07:30" }).success, true);
+assert.equal(DreamInputSchema.safeParse({ ...base, birthTime: "" }).success, true);
+assert.equal(DreamInputSchema.safeParse({ ...base, birthTime: "25:99" }).success, false);
+assert.ok(buildDreamPrompt({ dreamText, characterDesc: "test", birthTime: "07:30" }).includes("- 태어난 시간(선택): 07:30"));
+assert.ok(withoutDate.includes("- 태어난 시간(선택): 없음"));
+assert.ok(withoutDate.includes("한국 전통 해몽에서는"));
+assert.ok(!withoutDate.includes("8~10문장"));
+console.log("PASS: birth time, traditional voice, shorter output");

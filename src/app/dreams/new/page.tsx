@@ -9,6 +9,8 @@ import SafetyNotice from "@/app/safety-notice";
 import { BEAD_REWARDS } from "@/lib/grades";
 import DreamWaiting, { type LiveReading } from "./dream-waiting";
 import { isValidBirthDate, todayInKorea } from "@/lib/birth-date";
+import { MOOD_OPTIONS, UPCOMING_OPTIONS, WHEN_OPTIONS, hasUpcomingEvent, type Mood, type Upcoming, type When } from "@/lib/dream-context";
+import ChoiceChips from "./choice-chips";
 
 const EMPTY_LIVE: LiveReading = { readings: [], scoring: false, retrying: false };
 
@@ -16,6 +18,10 @@ export default function NewDreamPage() {
   const router = useRouter();
   const [dreamText, setDreamText] = useState("");
   const [birthDate, setBirthDate] = useState("");
+  const [birthTime, setBirthTime] = useState("");
+  const [upcoming, setUpcoming] = useState<Upcoming | "">("");
+  const [mood, setMood] = useState<Mood | "">("");
+  const [when, setWhen] = useState<When | "">("");
   const [pledged, setPledged] = useState(false);
   const [loading, setLoading] = useState(false);
   const [live, setLive] = useState<LiveReading>(EMPTY_LIVE);
@@ -53,7 +59,11 @@ export default function NewDreamPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         // 4컷 그림 보류 중이라 "그리지 않을 장면" 칸은 숨기고 빈 값으로 보냄
-        body: JSON.stringify({ dreamText, excludedScenes: "", birthDate, visibility: "shared", pledge: pledged }),
+        body: JSON.stringify({
+          dreamText, excludedScenes: "", birthDate, ...(birthTime && { birthTime }), visibility: "shared", pledge: pledged,
+          // 고르지 않은 질문은 보내지 않아요
+          ...(upcoming && { upcoming }), ...(mood && { mood }), ...(when && hasUpcomingEvent(upcoming) && { when }),
+        }),
       });
       if (!res.ok || !res.body) {
         const data = await res.json().catch(() => ({}));
@@ -110,7 +120,12 @@ export default function NewDreamPage() {
       />
       <p className="text-right text-xs text-white/60">{len}/2000</p>
 
-      <label className="mt-4 block text-sm text-white/70">
+      <p className="mt-8 font-title text-lg font-bold">해몽을 내 상황에 맞춰 드릴게요</p>
+      <ChoiceChips label="요즘 가장 앞둔 일은?" hint="(선택)" options={UPCOMING_OPTIONS} value={upcoming} onChange={setUpcoming} />
+      <ChoiceChips label="그 꿈에서 느낀 기분은?" hint="(선택)" options={MOOD_OPTIONS} value={mood} onChange={setMood} />
+      {hasUpcomingEvent(upcoming) && <ChoiceChips label="그 일은 언제쯤이에요?" hint="(선택)" options={WHEN_OPTIONS} value={when} onChange={setWhen} />}
+
+      <label className="mt-8 block text-sm text-white/70">
         생년월일 <span className="text-white/60">(양력, 선택)</span>
         <input
           type="date"
@@ -121,6 +136,17 @@ export default function NewDreamPage() {
           className="mt-2 min-h-12 w-full min-w-0 rounded-xl bg-white/10 px-4 py-3 text-base outline-none ring-moon/60 focus:ring-2"
         />
       </label>
+      <label className="mt-4 block text-sm text-white/70">
+        태어난 시간 <span className="text-white/60">(선택)</span>
+        <input
+          type="time"
+          value={birthTime}
+          onChange={(e) => setBirthTime(e.target.value)}
+          aria-describedby="birth-date-help"
+          className="mt-2 min-h-12 w-full min-w-0 rounded-xl bg-white/10 px-4 py-3 text-base outline-none ring-moon/60 focus:ring-2"
+        />
+      </label>
+      <p id="birth-date-help" className="mt-2 text-xs leading-relaxed text-white/60">입력한 생년월일과 태어난 시간은 프로필에 저장하지 않아요.</p>
 
       <p className="mt-5 text-sm text-white/60">판매 가능한 꿈은 해몽 후 장터에 자동으로 올라가요. 원문과 자세한 해몽은 구매자에게만 공개돼요.</p>
 

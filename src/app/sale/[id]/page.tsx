@@ -34,6 +34,7 @@ type SaleCard = {
   has_reading: boolean;
   symbols?: string[] | null; // 0016부터
   luck_score?: number | null;
+  text_preview?: string | null; // 0022부터: 원문 앞부분 미리보기 (전체 원문은 아님)
 };
 
 // 카톡 미리보기 제목·설명: "대길몽, 돼지와 입맞춤한 꿈" / "해몽 한 줄, 구슬 700개"
@@ -154,6 +155,13 @@ export default async function SaleCardPage({ params, searchParams }: { params: P
           </aside>
         )}
         <p className="mt-4 text-base leading-relaxed break-keep">“{card.headline}”</p>
+        {card.text_preview && !isSeller && (
+          <div className="mt-4 rounded-xl border border-white/10 bg-white/5 p-4">
+            <p className="text-xs text-white/65">꿈 원문 미리보기</p>
+            <p className="mt-2 text-sm leading-relaxed break-keep text-white/85">{card.text_preview}</p>
+            <p className="mt-2 text-xs text-white/65">{status === "on_sale" ? "사면 전체 원문을 볼 수 있어요." : "산 사람만 전체 원문을 볼 수 있어요."}</p>
+          </div>
+        )}
         {!(status === "on_sale" && !isSeller) && (
           <p className={`mt-4 text-lg font-bold ${status === "on_sale" ? "" : "text-white/50 line-through decoration-1"}`}>{priceLabel}</p>
         )}

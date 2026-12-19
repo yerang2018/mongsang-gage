@@ -6,7 +6,7 @@ export const contentType = "image/png";
 export const alt = "몽상가게 — 꿈을 사고파는 곳, 좋은 기운이 오가는 곳.";
 
 export default async function Image() {
-  const text = "몽상가게 꿈을 사고파는 곳, 좋은 기운이 오가는 곳. 국내 최초 꿈 거래 서비스 닉네임으로 시작하기";
+  const text = "몽상가게 꿈을 사고파는 곳, 좋은 기운이 오가는 곳. 중요한 날 앞둔 친구에게, 좋은 꿈 한 장 닉네임으로 시작하기";
   const fonts = await certificateFonts(text);
   try {
     const brand = await loadGoogleFont("Song Myung", 400, "몽상가게");
@@ -21,7 +21,7 @@ export default async function Image() {
         <div style={{ display: "flex" }}>꿈을 사고파는 곳,</div>
         <div style={{ display: "flex" }}>좋은 기운이 오가는 곳.</div>
       </div>
-      <div style={{ display: "flex", marginTop: 18, fontSize: 23, color: "#8b858f" }}>국내 최초 꿈 거래 서비스</div>
+      <div style={{ display: "flex", marginTop: 18, fontSize: 23, color: "#8b858f" }}>중요한 날 앞둔 친구에게, 좋은 꿈 한 장</div>
       <div style={{ display: "flex", justifyContent: "center", alignItems: "center", width: 490, height: 76, marginTop: 52, borderRadius: 16, background: "#403154", color: "#ffffff", fontSize: 29 }}>닉네임으로 시작하기</div>
     </div>,
     { ...size, fonts },

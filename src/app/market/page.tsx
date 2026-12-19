@@ -1,8 +1,9 @@
 import Link from "next/link";
 import Brand from "@/app/brand";
+import MoonMark from "@/app/moon-mark";
 import TabBar from "@/app/tab-bar";
 import { MARKET_WISHES, marketWishHref, resolveMarketWish } from "@/lib/market-wishes";
-import { buildBuzz, ListingRow, RecentSales, type Listing, type RecentSale } from "./listing-card";
+import { buildBuzz, ListingRow, type Listing, type RecentSale } from "./listing-card";
 import MarketTicker from "./market-ticker";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
@@ -65,10 +66,7 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
       <div className="kk-market-heading mt-5 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <h1 className="font-title text-[28px] font-bold leading-snug"><Link href="/market" aria-label="꿈 장터 첫 화면으로">꿈 장터</Link></h1>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="text-moon/65">
-            <path d="M18.4 14.4A7.6 7.6 0 0 1 9.6 5.6 7.7 7.7 0 1 0 18.4 14.4Z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
-            <path d="M18 3.5v4M16 5.5h4" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />
-          </svg>
+          <MoonMark size={22} className="text-moon/65" />
         </div>
         <Link href="/grades" className="inline-flex min-h-11 items-center gap-1 text-sm text-white/60">
           등급 안내 ›
@@ -89,7 +87,7 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
               aria-current={wish?.id === item.id ? "page" : undefined}
               className="kk-market-wish"
             >
-              {item.lines.map((line) => <span key={line} className="block">{line}</span>)}
+              <span className="block break-keep">{item.lines.join(" ")}</span>
             </Link>
           ))}
         </nav>
@@ -113,7 +111,7 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
       )}
 
       {/* 정렬은 마음을 고른 뒤에도 유지하고, 목록을 내려 볼 때 위에 붙어요. */}
-      <div className="kk-market-filters sticky top-0 z-30 -mx-5 mt-4 border-b border-white/10 bg-background/95 px-5 backdrop-blur">
+      <div className="kk-market-filters sticky top-0 z-30 -mx-5 mt-4 border-b border-white/10 bg-background px-5">
         <p className="pt-3 text-xs text-white/60">{gradeName ? `${gradeName} · ` : ""}{search.query ? "검색 결과" : tag ? `${tag} 꿈` : "판매 중"} {listings.length}개</p>
         <div className="flex items-center justify-between gap-1">
           {/* 꿈 등급 고르기: 맨 왼쪽의 선택 상자. 하나를 고르면 그 등급만 보이고, "전체 등급"으로 돌아올 수 있어요. */}
@@ -167,9 +165,6 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
       {!listingError && sp.all !== "1" && listings.length > 5 && (
         <Link href={allHref} className="mt-4 flex min-h-12 items-center justify-center rounded-xl border border-moon/20 text-sm font-medium text-moon">전체보기 ({listings.length}개)</Link>
       )}
-      {!search.query && <div className="kk-market-recent">
-        <RecentSales recent={recent} />
-      </div>}
 
       <p className="mt-6 text-center text-xs text-white/60">꿈 원문과 자세한 해몽은 산 사람만 볼 수 있어요</p>
 

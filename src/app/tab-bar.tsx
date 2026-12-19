@@ -15,7 +15,7 @@ export default function TabBar() {
   return (
     <nav
       aria-label="아래 메뉴"
-      className="kk-tabbar fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+      className="kk-tabbar fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-background pb-[env(safe-area-inset-bottom)]"
     >
       <div className="mx-auto grid max-w-md grid-cols-2">
         {TABS.map((t) => {

@@ -35,7 +35,7 @@ assert.equal(normalizeMarketQuery("a".repeat(140)).length, 120);
 const wish = marketWishById("success");
 const url = new URL(marketWishHref(wish, "new", "수능을 잘 봤으면 좋겠다"), "https://example.com");
 assert.equal(url.searchParams.get("wish"), "success");
-assert.equal(url.searchParams.get("sort"), null);
+assert.equal(url.searchParams.get("sort"), "new"); // 검색하면 등급순이 기본이라(2026-11-18) 최신순은 주소에 남겨요
 assert.equal(new URL(marketWishHref(wish, "grade"), "https://example.com").searchParams.get("sort"), "grade");
 assert.equal(url.searchParams.get("q"), "수능을 잘 봤으면 좋겠다");
 assert.equal(marketWishHref(), "/market");

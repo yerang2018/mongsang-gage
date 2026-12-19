@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Gowun_Batang, Song_Myung } from "next/font/google";
 import localFont from "next/font/local";
+import MoonMark from "@/app/moon-mark";
 import Tracker from "./tracker";
 import "./globals.css";
 
@@ -10,7 +11,7 @@ const suit = localFont({ src: "./fonts/SUIT-Variable.woff2", weight: "100 900", 
 const songMyung = Song_Myung({ weight: "400", variable: "--font-song-myung", display: "swap" });
 
 // 공유 이미지도 실제 공개 서비스 주소에서 불러와요.
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://mongsang-gage-luckset-quanliza.vercel.app/";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://mongsang-gage.vercel.app/";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -42,7 +43,7 @@ export default function RootLayout({
       <body className="antialiased">
         <main className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-6 pt-8">
           <div className="flex-1">{children}</div>
-          <p className="mt-10 text-center text-xs text-white/60">🌙 꿈의 기운을 잇는 곳</p>
+          <p className="mt-10 flex items-center justify-center gap-1.5 text-xs text-white/60"><MoonMark size={14} />꿈의 기운을 잇는 곳</p>
           <Tracker />
         </main>
       </body>

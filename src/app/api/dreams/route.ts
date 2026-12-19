@@ -66,7 +66,11 @@ async function interpretAndSave(
         dreamText: input.dreamText,
         excludedScenes: input.excludedScenes,
         birthDate: input.birthDate,
+        birthTime: input.birthTime,
         characterDesc: DEFAULT_CHARACTER_DESC,
+        upcoming: input.upcoming,
+        mood: input.mood,
+        when: input.when,
       },
       send,
       { userId },
@@ -96,7 +100,7 @@ async function interpretAndSave(
       p_interpretation: ai.interpretation,
       p_lucky: null, // 예전 DB 함수 인자는 유지하되, 행운의 색·물건은 더 만들지 않아요.
       p_panels: [], // 4컷 그림 보류 중이라 콘티를 만들지 않음
-      p_reading: readingOf(ai),
+      p_reading: readingOf(ai, input.upcoming),
     })
     .single<{ dream_id: string; beads_awarded: number }>();
 

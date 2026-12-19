@@ -96,7 +96,8 @@ function LandingBody({ mode, guest }: { mode: "login" | "nickname"; guest: boole
     const { error } = await supabase.rpc("set_nickname", { new_nickname: nickname });
     setSaving(false);
     if (error) {
-      setError(error.message);
+      // 영어·내부 오류 문구가 그대로 보이지 않게: 한글 안내만 보여 줘요
+      setError(/[가-힣]/.test(error.message) ? error.message : "닉네임을 저장하지 못했어요. 다른 닉네임으로 다시 시도해 주세요.");
       setNickname(suggestNickname()); // 겹친 이름이면 새 추천으로 바꿔 줌
       return;
     }
@@ -124,7 +125,7 @@ function LandingBody({ mode, guest }: { mode: "login" | "nickname"; guest: boole
               <br />
               좋은 기운이 오가는 곳.
             </p>
-            <p className="mt-4 text-sm text-white/50">국내 최초 꿈 거래 서비스</p>
+            <p className="mt-4 text-sm text-white/65">중요한 날 앞둔 친구에게, 좋은 꿈 한 장</p>
             <button
               type="button"
               onClick={kakaoLogin}

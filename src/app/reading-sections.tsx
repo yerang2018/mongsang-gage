@@ -1,4 +1,5 @@
 import type { Reading } from "@/lib/dream";
+import { objectParticle } from "@/lib/korean";
 
 export type ReadingView = {
   interpretation: string;
@@ -24,42 +25,73 @@ const GIFT_PEOPLE: Record<string, { person: string; reason: string; message: str
 
 export default function ReadingSections({ dream }: { dream: ReadingView; gradeName?: string }) {
   const r = dream.reading;
-  const card = "mt-4 rounded-2xl bg-white/10 p-5 text-sm leading-loose";
+  // 상자를 겹겹이 두르지 않고, 가는 줄로만 나눠요. 눈에 띄는 칸은 "기운 점수"와 "오늘 쓰는 법" 둘뿐
+  const block = "mt-8 border-t border-white/10 pt-6 text-sm leading-loose";
   const heading = "font-title text-lg font-bold";
   const gift = r?.gift_recommendation ?? GIFT_PEOPLE[dream.luck_tags?.[0] ?? ""] ?? {
     person: "요즘 응원 한마디가 필요한 사람", reason: "이 꿈에서 마음에 남은 장면을 떠올리며 그 사람에게 전하고 싶은 말을 적어 보세요.", message: "네 하루에 좋은 기운이 머물렀으면 좋겠어.",
   };
   return (
     <>
-      <section className={`${card} mt-6`}>
+      {r?.aura && (
+        <section className="mt-6 rounded-2xl bg-moon/10 p-5" aria-labelledby="aura-heading">
+          <h2 id="aura-heading" className={heading}>이 꿈이 주는 기운</h2>
+          <p className="mt-2 text-sm text-white/75">
+            <b className="font-medium text-moon">{r.aura.event}</b>{objectParticle(r.aura.event)} 앞둔 나에게 얼마나 맞을까요?
+          </p>
+          <p className="mt-3 flex items-baseline gap-1.5">
+            <span className="shrink-0 whitespace-nowrap font-title text-3xl text-moon">{r.aura.score}점</span>
+            <span className="text-xs text-white/65">/ 100 · 응원 점수예요. 결과를 정해 주지는 않아요</span>
+          </p>
+          <p className="mt-3 text-sm leading-relaxed break-keep text-white/85">{r.aura.reason}</p>
+        </section>
+      )}
+      <section className={r?.aura ? block : "mt-6 text-sm leading-loose"}>
         <h2 className={heading}>이 꿈이 품은 징조</h2>
         <p className="mt-3 whitespace-pre-line"><Highlight text={dream.interpretation} /></p>
       </section>
       {r && <>
-        <section className={card}>
+        <section className={block}>
           <h2 className={heading}>상징을 풀어보면</h2>
-          <ul className="mt-3 space-y-4">{r.symbol_readings.map((s) => <li key={s.symbol} className="border-l-2 border-moon/40 pl-3">
+          <ul className="mt-3 space-y-4">{r.symbol_readings.map((s) => <li key={s.symbol}>
             <p className="font-cute text-moon">「{s.symbol}」</p>
             <p className="mt-1 whitespace-pre-line text-white/85"><Highlight text={s.meaning} /></p>
           </li>)}</ul>
         </section>
-        <section className={card}>
+        <section className={block}>
           <h2 className={heading}>이 꿈에 담긴 나의 속마음</h2>
           <p className="mt-3 whitespace-pre-line text-white/85"><Highlight text={r.scene_reading} /></p>
         </section>
-        <section className={card}>
+        <section className={block}>
           <h2 className={heading}>오늘의 조언</h2>
-          <h3 className="mt-3 text-sm text-moon">해 보면 좋아요</h3>
+          <h3 className="mt-3 text-sm font-medium text-moon">해 보면 좋아요</h3>
           <p className="mt-1 whitespace-pre-line"><Highlight text={r.advice.do} /></p>
-          <h3 className="mt-4 text-sm text-white/75">조심해요</h3>
+          <h3 className="mt-4 text-sm font-medium text-white/80">조심해요</h3>
           <p className="mt-1 whitespace-pre-line"><Highlight text={r.advice.avoid} /></p>
         </section>
+        {(r.fortune_timing?.trim() || r.today_action?.trim()) && (
+          <section className="mt-8 rounded-2xl bg-moon p-5 text-night" aria-labelledby="use-heading">
+            <h2 id="use-heading" className="font-title text-lg">이 기운, 이렇게 써요</h2>
+            {r.fortune_timing?.trim() && (
+              <>
+                <h3 className="mt-4 text-xs font-medium opacity-80">언제 쓰면 좋을까요</h3>
+                <p className="mt-1 text-sm leading-relaxed break-keep">{r.fortune_timing}</p>
+              </>
+            )}
+            {r.today_action?.trim() && (
+              <>
+                <h3 className="mt-4 text-xs font-medium opacity-80">오늘 할 행동 한 줄</h3>
+                <p className="mt-1 font-title text-xl leading-snug break-keep">{r.today_action}</p>
+              </>
+            )}
+          </section>
+        )}
       </>}
-      <section className={card}>
+      <section className={block}>
         <h2 className={heading}>이 꿈을 보내주면 좋은 사람</h2>
         <p className="mt-3 font-medium text-moon">{gift.person}</p>
         <p className="mt-2"><Highlight text={gift.reason} /></p>
-        <p className="mt-4 border-l-2 border-moon/30 pl-3 text-white/75">“{gift.message}”</p>
+        <p className="mt-4 text-white/75">“{gift.message}”</p>
       </section>
     </>
   );

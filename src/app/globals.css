@@ -174,17 +174,17 @@ main:has(.kk-buybar) { padding-bottom: calc(7rem + env(safe-area-inset-bottom));
 /* 운의 이름 대신, 지금 꿈을 고르는 마음을 한눈에 보여 줘요. */
 .kk-market-wishes {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 
 .kk-market-wish {
   display: flex;
-  min-height: 68px;
+  min-height: 56px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 10px 4px;
+  padding: 10px 12px;
   border: 1px solid #e9e4f4;
   border-radius: 12px;
   background: #fcfbfe;
@@ -234,12 +234,11 @@ main:has(.kk-onboarding) > p { display: none; }
 .kk-my header, .kk-market header { padding-bottom: 12px; border-bottom: 1px solid #eeeaf1; }
 .kk-my .kk-beads { border-color: #e8e2ed; background: #fcfbfd; padding-top: 16px; padding-bottom: 8px; }
 .kk-my .kk-profile { margin-top: 24px; }
-.kk-my .kk-shortcuts { padding-bottom: 20px; border-bottom: 1px solid #eeeaf1; }
+.kk-my .kk-shortcuts { border-color: #eeeaf1; }
 .kk-my .kk-records { margin-top: 28px; }
 .kk-market-wishes { margin-top: 12px; }
 .kk-market-wish { background: #fcfbfd; border-color: #e8e2ed; color: #554a60; font-size: 13px; }
 .kk-market-wish:hover { background: #f5f2f7; border-color: #c6bccf; }
-.kk-market-wish:last-child:nth-child(3n + 1) { grid-column: 1 / -1; min-height: 48px; }
 .kk-market-wish-story { background: #f7f4f9; }
 .kk-market-list > li > a { padding-top: 18px; padding-bottom: 18px; }
 
@@ -276,3 +275,10 @@ main a[href^="/trades/"]:active {
   transform: scale(0.96);
   filter: brightness(0.88);
 }
+
+/* ───── 글자 읽기 쉽게 (2026-11-20 디자인 점검) ─────
+   옅은 회색 작은 글씨(text-white/50·60)는 흰 바탕에서 대비가 3:1 안팎이라 읽기 힘들었어요.
+   화면 코드는 그대로 두고, 이 두 단계와 입력창 안내문만 진하게 맞춰요 (보라가 살짝 섞인 회색, 대비 약 5~6:1). */
+.text-white\/50 { color: #6b6672; }
+.text-white\/60 { color: #625d6a; }
+::placeholder { color: #77727f; opacity: 1; }

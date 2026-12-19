@@ -34,7 +34,7 @@ export default async function ActivityTab() {
       .from("events")
       .select("visitor_id, user_id, type, meta, created_at")
       .in("type", ["first_visit", "page_view", "share_visit", "gift_visit", "fake_door"])
-      .eq("app_env", "production")
+      .in("app_env", ["production", "preview"])
       .gte("created_at", FROM)
       .order("created_at", { ascending: false })
       .limit(5000),

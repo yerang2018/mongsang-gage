@@ -75,8 +75,8 @@ export default async function Home() {
       <div className="kk-profile mt-5 flex items-center gap-3">
         <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-moon/15 font-cute text-2xl text-moon">{profile.nickname.slice(0, 1)}</span>
         <div className="min-w-0">
-          <h1 className="truncate font-title text-xl font-bold">{profile.nickname} 님의</h1>
-          <p className="text-sm text-white/50">꿈서랍</p>
+          <p className="truncate text-sm text-white/65">{profile.nickname} 님의</p>
+          <h1 className="font-title text-2xl">꿈서랍</h1>
         </div>
       </div>
 
@@ -113,8 +113,8 @@ export default async function Home() {
 
       </section>
 
-      {/* 바로가기 동그라미 2개 (나의 당근의 판매내역·구매내역처럼) */}
-      <nav className="kk-shortcuts mt-6 grid grid-cols-2 text-center text-sm" aria-label="내 꿈 바로가기">
+      {/* 바로가기 2개 (나의 당근의 판매내역·구매내역처럼) */}
+      <nav className="kk-shortcuts mt-6 grid grid-cols-2 divide-x divide-white/10 border-y border-white/10 text-center text-sm" aria-label="내 꿈 바로가기">
         <Shortcut href="#sold" label="판 꿈" value={sold.length} />
         <Shortcut href="#bought" label="산 꿈" value={bought.length} />
       </nav>
@@ -141,9 +141,9 @@ export default async function Home() {
 
 function Shortcut({ href, label, value }: { href: string; label: string; value: number | string }) {
   return (
-    <Link href={href} className="flex min-h-11 flex-col items-center gap-1.5 active:opacity-70">
-      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-moon/10 text-lg font-bold text-moon">{value}</span>
-      <span>{label}</span>
+    <Link href={href} className="flex min-h-14 flex-col items-center justify-center gap-0.5 active:opacity-70">
+      <span className="font-title text-xl text-moon">{value}</span>
+      <span className="text-xs text-white/70">{label}</span>
     </Link>
   );
 }
@@ -154,7 +154,7 @@ function TradeList({ id, title, trades, selling = false }: { id: string; title: 
     <section id={id} className="min-w-0 scroll-mt-4">
       <div className="flex items-center justify-between border-b border-white/15 pb-3">
         <h3 className="font-title text-lg">{title}</h3>
-        <span className="text-xs text-white/50">{trades.length}건</span>
+        <span className="text-xs text-white/65">{trades.length}건</span>
       </div>
       {trades.length === 0 ? (
         <p className="py-5 text-sm text-white/60">{selling ? "아직 판매가 완료된 꿈이 없어요." : "아직 구매한 꿈이 없어요."}</p>
@@ -163,10 +163,7 @@ function TradeList({ id, title, trades, selling = false }: { id: string; title: 
           {trades.map((trade) => (
             <li key={trade.id}>
               <Link href={`/trades/${trade.id}`} className="block py-5 active:opacity-70">
-                <div className="flex items-center justify-between gap-3 text-xs text-white/50">
-                  <span>{new Date(trade.created_at).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" })}</span>
-                  <span className="text-moon">{selling ? "판매 완료" : "구매 완료"}</span>
-                </div>
+                <p className="text-xs text-white/65">{new Date(trade.created_at).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" })}</p>
                 <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
                   <p className="break-words text-base font-medium">{trade.dream?.title ?? "제목 없는 꿈"}</p>
                   <p className="text-right text-base font-medium text-moon">{trade.price_type === "beads" ? `${trade.price.toLocaleString()}구슬` : "응원 거래"}</p>
@@ -196,7 +193,7 @@ function DreamList({ id, title, dreams, empty, showSale }: { id?: string; title:
               <Link href={`/dreams/${d.id}`} className="flex items-center gap-3 py-3 active:bg-white/5">
                 <span className="min-w-0 flex-1">
                   <span className="block truncate">{d.title ?? "제목 없는 꿈"}</span>
-                  <span className="block text-xs text-white/50">
+                  <span className="block text-xs text-white/65">
                     {gradeByCode(d.grade)?.name}
                     {" · "}
                     {new Date(d.created_at).toLocaleDateString("ko-KR")}
