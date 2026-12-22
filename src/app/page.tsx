@@ -223,7 +223,7 @@ function SetupNeeded() {
         <code>.env.local</code> 파일에 Supabase 주소(<code>NEXT_PUBLIC_SUPABASE_URL</code>)와 공개 키(
         <code>NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code>)를 넣고 서버를 다시 켜 주세요.
       </p>
-      <p className="mt-2 text-white/60">자세한 방법은 프로젝트의 SETUP.md 파일에 있어요.</p>
+      <p className="mt-2 text-white/60">필요한 값의 이름은 프로젝트의 .env.example 파일에 있어요.</p>
     </div>
   );
 }
