@@ -1,7 +1,7 @@
 import { ApiError, GoogleGenAI, ThinkingLevel, type GenerateContentResponseUsageMetadata } from "@google/genai";
 import { z } from "zod";
 import { logAiCall, newAiRequest, type AiAttempt, type AiCallContext } from "./ai-usage";
-import { buildDreamPrompt, buildReadingPrompt, DreamAISchema, ReadingSchema, scoreOf, type DreamAI, type DreamInput, type Reading, type ReadingInput } from "./dream";
+import { buildDreamPrompt, buildReadingPrompt, DreamAISchema, ReadingAISchema, scoreOf, type DreamAI, type DreamInput, type Reading, type ReadingInput } from "./dream";
 
 // 2026-11-20 예랑님 "해몽 15초 이내": 측정해 보니 gemini-3.5-flash 가 45초 시간 초과 → 빠른 flash-lite 를 맨 앞으로(약 4~6초).
 // Flash 계열 모델을 순서대로 시도. 무료 등급은 "사용량 많음(503)"이 자주 나서 다음 모델로 넘어감.
@@ -220,7 +220,7 @@ export async function generateReading(input: ReadingInput): Promise<Reading> {
             contents: prompt,
             config: {
               responseMimeType: "application/json",
-              responseJsonSchema: z.toJSONSchema(ReadingSchema),
+              responseJsonSchema: z.toJSONSchema(ReadingAISchema),
               abortSignal: AbortSignal.timeout(PER_TRY_TIMEOUT_MS),
               ...(thinking && { thinkingConfig: thinking }),
             },
@@ -228,7 +228,7 @@ export async function generateReading(input: ReadingInput): Promise<Reading> {
         () => (attempt.thinkingFallback = true),
       );
       tokens = res.usageMetadata;
-      const parsed = ReadingSchema.safeParse(JSON.parse(res.text ?? ""));
+      const parsed = ReadingAISchema.safeParse(JSON.parse(res.text ?? ""));
       if (!parsed.success) throw new GeminiError("상세 해몽 형식이 올바르지 않아요");
       await logAiCall(ctx, attempt, { ok: true, usage: tokens });
       return parsed.data;

@@ -146,7 +146,7 @@ export default function NewDreamPage() {
               className="mt-2 min-h-12 w-full min-w-0 rounded-xl bg-white/10 px-4 py-3 text-base outline-none ring-moon/60 focus:ring-2"
             />
           </label>
-          <p id="birth-date-help" className="mt-2 text-xs text-white/60">생년월일과 시간은 저장하지 않아요.</p>
+          <p id="birth-date-help" className="mt-2 text-xs text-white/60">생년월일을 적으면 만세력으로 타고난 기운을 계산해 해몽에 더해요. 계산에만 쓰고 저장하지 않아요.</p>
         </div>
       </details>
 
