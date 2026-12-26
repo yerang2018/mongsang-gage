@@ -26,6 +26,7 @@ const GIFT_PEOPLE: Record<string, { person: string; reason: string; message: str
 export default function ReadingSections({ dream }: { dream: ReadingView; gradeName?: string }) {
   const r = dream.reading;
   // 상자를 겹겹이 두르지 않고, 가는 줄로만 나눠요. 눈에 띄는 칸은 "기운 점수"와 "오늘 쓰는 법" 둘뿐
+  const basis = r?.basis && (r.basis.lore.length > 0 || r.basis.saju) ? r.basis : null;
   const block = "mt-8 border-t border-white/10 pt-6 text-sm leading-loose";
   const heading = "font-title text-lg font-bold";
   const gift = r?.gift_recommendation ?? GIFT_PEOPLE[dream.luck_tags?.[0] ?? ""] ?? {
@@ -50,6 +51,33 @@ export default function ReadingSections({ dream }: { dream: ReadingView; gradeNa
         <h2 className={heading}>이 꿈이 품은 징조</h2>
         <p className="mt-3 whitespace-pre-line"><Highlight text={dream.interpretation} /></p>
       </section>
+      {basis && (
+        <section className={block} aria-labelledby="basis-heading">
+          <h2 id="basis-heading" className={heading}>이 해몽의 근거</h2>
+          <p className="mt-2 text-xs text-white/65">
+            {basis.lore.length > 0 && basis.saju ? "옛 해몽서와 만세력 계산을" : basis.saju ? "만세력 계산을" : "옛 해몽서를"} 참고해 풀었어요.
+          </p>
+          {basis.lore.length > 0 && (
+            <>
+              <h3 className="mt-4 text-sm font-medium text-moon">옛 해몽서 구절</h3>
+              <ul className="mt-2 space-y-4">{basis.lore.map((e) => <li key={e.original}>
+                <p lang="zh-Hant" className="text-white/65">{e.original}</p>
+                <p className="text-white/85">{e.meaning}</p>
+                <p className="text-xs text-white/65">{e.source}</p>
+              </li>)}</ul>
+            </>
+          )}
+          {basis.saju && (
+            <>
+              <h3 className="mt-4 text-sm font-medium text-moon">만세력 계산</h3>
+              <p className="mt-2 text-white/85">타고난 기운 <b className="font-medium text-moon">{basis.saju.element}</b></p>
+              <p className="text-white/85">{basis.saju.note}</p>
+              <p className="text-xs text-white/65">한국천문연구원 자료를 바탕으로 만든 공개 만세력 계산 도구로 계산했어요.</p>
+            </>
+          )}
+          <p className="mt-4 text-xs leading-relaxed text-white/65">{basis.lore.length > 0 && basis.saju ? "옛 책의 풀이와 만세력은" : basis.saju ? "만세력은" : "옛 책의 풀이는"} 참고 자료예요. 재미로 보는 해몽이고, 앞일을 정해 주지는 않아요.</p>
+        </section>
+      )}
       {r && <>
         <section className={block}>
           <h2 className={heading}>상징을 풀어보면</h2>

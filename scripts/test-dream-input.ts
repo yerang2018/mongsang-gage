@@ -28,12 +28,13 @@ assert.equal("lucky" in DreamAISchema.shape, false);
 
 const prompt = buildDreamPrompt({ dreamText: "$& {{birth_date}}가 적힌 종이를 봤어요", birthDate: "2000-02-29", characterDesc: "test" });
 assert.ok(prompt.includes("$& {{birth_date}}가 적힌 종이를 봤어요"));
-assert.ok(prompt.includes("- 생년월일(양력, 선택): 2000-02-29"));
+// 2026-12-26: 생년월일은 서버가 만세력 계산에만 쓰고 AI에게는 보내지 않아요
+assert.ok(!prompt.includes("2000-02-29"));
 assert.ok(prompt.includes('"징조"'));
 assert.ok(!prompt.includes("내일 있는 일"));
 assert.ok(!prompt.includes('"lucky"'));
 const withoutDate = buildDreamPrompt({ dreamText, characterDesc: "test" });
-assert.ok(withoutDate.includes("- 생년월일(양력, 선택): 없음"));
+assert.ok(!withoutDate.includes("생년월일(양력"));
 const reading = buildReadingPrompt({ dreamText, title: "돼지 꿈", gradeName: "길몽", score: 75, headline: "좋은 기운", interpretation: "예시 풀이" });
 assert.ok(reading.includes('"징조"'));
 console.log("PASS: optional/full birth date, invalid/future date rejection, old-client compatibility, prompt substitution, and removed lucky fields");
@@ -67,8 +68,7 @@ console.log("PASS: pre-reading questions, usage timing, today action, aura score
 assert.equal(DreamInputSchema.safeParse({ ...base, birthTime: "07:30" }).success, true);
 assert.equal(DreamInputSchema.safeParse({ ...base, birthTime: "" }).success, true);
 assert.equal(DreamInputSchema.safeParse({ ...base, birthTime: "25:99" }).success, false);
-assert.ok(buildDreamPrompt({ dreamText, characterDesc: "test", birthTime: "07:30" }).includes("- 태어난 시간(선택): 07:30"));
-assert.ok(withoutDate.includes("- 태어난 시간(선택): 없음"));
+assert.ok(!buildDreamPrompt({ dreamText, characterDesc: "test", birthTime: "07:30" }).includes("07:30"));
 assert.ok(withoutDate.includes("한국 전통 해몽에서는"));
 assert.ok(!withoutDate.includes("8~10문장"));
 console.log("PASS: birth time, traditional voice, shorter output");

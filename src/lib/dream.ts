@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { contextLine, hasUpcomingEvent } from "./dream-context";
+import { LORE_BOOKS, type LoreEntry } from "./dream-lore";
 import { LUCK_TAGS } from "./grades";
+import { ELEMENT_NAME, type SajuInfo } from "./saju";
 
 export const PanelSchema = z.object({
   no: z.number().int(),
@@ -8,6 +10,14 @@ export const PanelSchema = z.object({
   dialogue: z.string(),
 });
 export type Panel = z.infer<typeof PanelSchema>;
+
+// 해몽 근거 (2026-12-26): 실제로 참고한 옛 해몽서 구절과 만세력 계산. AI가 지어내지 못하게 서버 코드가 채워요.
+// saju 에는 오행 한 글자와 설명만 남겨요. 생년월일·간지는 저장하지 않아요
+export const BasisSchema = z.object({
+  lore: z.array(z.object({ source: z.string(), original: z.string(), meaning: z.string() })).max(4),
+  saju: z.object({ element: z.string(), note: z.string() }).optional(),
+});
+export type Basis = z.infer<typeof BasisSchema>;
 
 // 산 사람만 보는 상세 해몽 (DB dreams.reading 에 통째로 저장)
 export const ReadingSchema = z.object({
@@ -20,8 +30,11 @@ export const ReadingSchema = z.object({
   // 2026-11-20: 오늘 할 행동 한 줄, 앞둔 일에 맞춘 기운 점수. 예전 꿈에는 없으니 모두 선택
   today_action: z.string().optional(),
   aura: z.object({ event: z.string(), score: z.number(), reason: z.string() }).optional(),
+  basis: BasisSchema.optional(),
 });
 export type Reading = z.infer<typeof ReadingSchema>;
+// AI에게 받는 모양에는 근거(basis)를 넣지 않아요: 근거는 서버가 사전에서 꺼낸 것만 붙여요
+export const ReadingAISchema = ReadingSchema.omit({ basis: true });
 
 // Gemini가 돌려줄 해몽 JSON 모양 (이 스키마로 출력을 강제).
 // 순서가 곧 생성 순서: safety_flag 를 맨 앞에 둬서 힘든 꿈은 풀이가 화면에 흘러나오기 전에 멈추고,
@@ -33,6 +46,8 @@ export const DreamAISchema = z.object({
   symbols: z.array(z.string()),
   // 꿈 표지 사진을 찾을 영어 낱말 (src/lib/photo.ts). DB에는 저장하지 않음. 빠져도 해몽은 정상
   photo_query: z.string().optional(),
+  // 풀이에 실제로 쓴 옛 해몽서 구절 번호 ([옛 해몽서 구절]의 번호). 결과 화면의 "해몽 근거"에 이 구절만 보여 줘요
+  lore_used: z.array(z.number()).optional(),
   symbol_readings: ReadingSchema.shape.symbol_readings,
   scene_reading: z.string(),
   score_parts: z.object({ symbol: z.number(), feeling: z.number(), action: z.number(), vividness: z.number() }),
@@ -62,7 +77,18 @@ export function auraScoreOf(score: number): number {
   return Math.min(98, Math.max(20, Math.round(Number.isFinite(score) ? score : 50)));
 }
 
-export function readingOf(ai: DreamAI, upcoming?: string): Reading {
+// AI가 썼다고 한 번호 가운데 실제로 건넨 구절만 근거로 남겨요 (없는 번호·중복은 버림, 최대 4개)
+export function basisOf(ai: Pick<DreamAI, "lore_used">, lore: LoreEntry[] = [], saju?: SajuInfo | null): Basis | undefined {
+  const used = [...new Set(ai.lore_used ?? [])]
+    .map((n) => lore[n - 1])
+    .filter((e): e is LoreEntry => !!e)
+    .slice(0, 4)
+    .map((e) => ({ source: LORE_BOOKS[e.source], original: e.original, meaning: e.meaning }));
+  const birth = saju ? { element: ELEMENT_NAME[saju.element], note: saju.relation ?? `타고난 ${ELEMENT_NAME[saju.element]} 기운을 해몽에 참고했어요.` } : undefined;
+  return used.length || birth ? { lore: used, saju: birth } : undefined;
+}
+
+export function readingOf(ai: DreamAI, upcoming?: string, basis?: Basis): Reading {
   return {
     symbol_readings: ai.symbol_readings,
     scene_reading: ai.scene_reading,
@@ -73,6 +99,7 @@ export function readingOf(ai: DreamAI, upcoming?: string): Reading {
     // 고른 일이 없으면(또는 평범한 일상이면) 점수를 붙이지 않아요
     aura: ai.aura && hasUpcomingEvent(upcoming) ? { event: upcoming!, score: auraScoreOf(ai.aura.score), reason: ai.aura.reason } : undefined,
     gift_recommendation: ai.gift_recommendation,
+    basis,
   };
 }
 
@@ -85,6 +112,8 @@ export type DreamInput = {
   upcoming?: string; // 요즘 가장 앞둔 일 (정해진 선택지)
   mood?: string; // 꿈에서 느낀 기분
   when?: string; // 그 일까지 남은 때
+  lore?: LoreEntry[]; // 꿈 글과 맞는 옛 해몽서 구절 (matchLore)
+  saju?: SajuInfo | null; // 만세력 계산 결과 (생년월일이 있을 때만)
 };
 
 // 기획서의 해몽 프롬프트를 바탕으로, 해몽을 더 구체적으로 쓰도록 확장 (2026-10-27 사용자 결정: "3문장 이내" 규칙 해제)
@@ -94,12 +123,16 @@ const PROMPT_TEMPLATE = `당신은 한국 전통 꿈 해몽에 밝고 다정한 
 [입력]
 - 꿈 내용: {{dream_text}}
 - 그리지 않을 장면(선택): {{excluded_scenes}}
-- 생년월일(양력, 선택): {{birth_date}}
-- 태어난 시간(선택): {{birth_time}}
 - 주인공 캐릭터 설명: {{character_desc}}
 - 요즘 가장 앞둔 일(선택): {{upcoming}}
 - 꿈에서 느낀 기분(선택): {{mood}}
 - 그 일까지 남은 때(선택): {{when}}
+
+[옛 해몽서 구절 — 이 꿈에 나온 낱말로 사전에서 찾은 것. 번호. 책 이름 | 원문 | 뜻]
+{{lore}}
+
+[만세력 계산 — 한국천문연구원 자료 기반 계산 도구로 서버가 미리 계산한 값]
+{{saju}}
 
 [규칙]
 1. 꿈 내용을 지어내지 말고 빈 부분만 자연스럽게 이어 붙이세요.
@@ -129,10 +162,11 @@ D. 흉몽은 "액땜"이나 "반대로 풀리는 꿈(역몽)"의 관점으로 �
 E. "~할 것입니다", "~하게 됩니다"처럼 단정하지 말고 "~할 기운이 있어요", "~하면 좋아요" 같은 다정한 해요체로 쓰세요. "보장", "반드시" 같은 말도 쓰지 마세요.
    꿈꾼 사람을 "작성자님", "사용자님"이라고 부르지 말고, 부를 땐 "당신"이라고 하세요. 재미로 보는 해몽입니다.
 F. 로또·복권·도박·주식·코인 같은 말은 절대 쓰지 마세요. 건강운은 의학적 판단 없이 생활 습관 정도로만.
-G. 생년월일과 태어난 시간은 꿈을 풀어 주는 말투와 조언에 재미로 참고하는 선택 정보입니다. 이 입력만으로 점수·등급·운 태그를 바꾸거나,
-   실제 사주·간지·오행을 계산했다거나 해몽 정확성이 높아진다고 말하지 마세요. 꿈에 나온 장면과 감정이 풀이의 근거입니다.
-   생년월일·태어난 시간은 title, headline, interpretation 등 어떤 출력에도 직접 쓰거나 나이·생일·시각으로 바꿔 드러내지 마세요.
-   없으면 꿈 내용만으로 풀어 주세요. 행운의 색이나 행운의 물건은 만들지 마세요.
+G. [만세력 계산]이 "없음"이면 사주·오행·만세력 이야기를 하지 말고 꿈 내용만으로 풀어 주세요.
+   값이 있으면 interpretation 에 1문장, advice.do 에 1문장으로 "만세력으로 보면 당신은 ~의 기운을 타고났어요"처럼 타고난 기운과
+   꿈 상징의 사이를 짚어 주세요. 주어진 값(타고난 기운, 상징과의 사이)만 쓰고 다른 간지·띠·대운·궁합은 지어내지 마세요.
+   이 값으로 점수·등급·운 태그를 바꾸지 말고, 사주가 앞일을 맞힌다고 단정하지 마세요. 꿈에 나온 장면과 감정이 풀이의 중심입니다.
+   생년월일·태어난 시간·나이·띠는 title, headline, interpretation 등 어떤 출력에도 쓰지 마세요. 행운의 색이나 행운의 물건은 만들지 마세요.
 H. 이 해몽은 장터에 공개되고 다른 사람에게 팔립니다. 꿈에 나온 사람의 이름(실명·별명·연예인 이름 포함)과 학교·회사 이름은
    어떤 항목에도 쓰지 말고 "친구", "엄마", "직장 동료", "유명 가수", "학교"처럼 관계나 종류로 바꿔 쓰세요. 특히 title·headline 은 꼭 지키세요.
 
@@ -155,6 +189,13 @@ M. today_action 은 "오늘 할 행동 한 줄"입니다. 40자 이내, 10분 �
 N. 전통 해몽 전문가가 직접 봐 주는 듯한 말맛을 적극 쓰세요. 풀이마다 "한국 전통 해몽에서는 ~로 봐요", "옛 해몽에서는 ~를 길한 징조로 여겼어요",
    "예부터 ~하면 ~라고 풀었어요"처럼 전통 해몽의 관점을 먼저 짚고, 그다음 이 꿈의 구체적인 상황에 맞춰 풀어 주세요.
    interpretation 에는 이런 전통 해몽 표현을 2회 이상, 상징 풀이마다 1회씩 넣으세요. 단 "~할 것입니다" 같은 단정과 "보장·반드시"는 여전히 금지입니다.
+
+P. [옛 해몽서 구절]은 실제 옛 책에서 옮긴 것입니다. 이 꿈의 상황(무엇이, 어떻게, 그때 기분)과 맞는 구절만 골라 풀이의 근거로 쓰세요.
+   - 구절을 쓸 때는 "옛 해몽서 『주공해몽』에는 '~'라는 구절이 있어요"처럼 책 이름을 밝히고, 주어진 뜻을 쉬운 말로 옮기세요. 한자 원문은 옮겨 적지 마세요.
+   - interpretation 에 1~2개, symbol_readings 에 상징마다 맞는 구절이 있으면 1개씩 쓰고, 쓴 구절의 번호를 lore_used 에 적으세요(최대 4개).
+   - 목록에 없는 내용을 책에 있다고 하거나 책 이름·구절을 지어내지 마세요. 맞는 구절이 없는 상징은 책 이름 없이 규칙 N처럼 한국 전통 해몽으로 푸세요.
+   - 꿈 상황과 맞지 않는 구절(예: 돼지를 안은 꿈에 "돼지를 잡으면")이나 한국 전통 해몽과 어긋나는 구절은 쓰지 마세요. 하나도 맞지 않으면 lore_used 는 빈 배열입니다.
+   - 벼슬·자식·송사 같은 옛말은 좋은 자리·새로운 결실·다툼처럼 요즘 말로 풀고, 흉하다는 구절은 규칙 D대로 조심과 안심의 말로 옮기세요.
 
 O. photo_query 는 이 꿈의 표지 사진을 찾을 영어 검색어입니다. 꿈에서 가장 중심이 되는 동물·사물·풍경 하나를 쉬운 영어 1~2낱말로 쓰세요
    (예: koi fish / piglet / night sea / cherry blossom / gold glitter). 사람·얼굴·몸은 쓰지 말고 그 장면의 장소나 풍경으로 바꾸세요(할머니 → country house).
@@ -185,6 +226,7 @@ O. photo_query 는 이 꿈의 표지 사진을 찾을 영어 검색어입니다.
   "title": "꿈 제목 12자 이내",
   "symbols": ["돼지", "금화"],
   "photo_query": "piglet",
+  "lore_used": [1, 3],
   "symbol_readings": [{"symbol": "돼지", "meaning": "2문장"}],
   "scene_reading": "3문장",
   "score_parts": {"symbol": 36.3, "feeling": 8.6, "action": 9.2, "vividness": 6.4},
@@ -203,12 +245,14 @@ export function buildDreamPrompt(input: DreamInput): string {
   const values: Record<string, string> = {
     dream_text: input.dreamText,
     excluded_scenes: input.excludedScenes?.trim() || "없음",
-    birth_date: input.birthDate?.trim() || "없음",
-    birth_time: input.birthTime?.trim() || "없음",
     character_desc: input.characterDesc,
     upcoming: contextLine(input.upcoming),
     mood: contextLine(input.mood),
     when: contextLine(input.when),
+    lore: input.lore?.length ? input.lore.map((e, i) => `${i + 1}. ${LORE_BOOKS[e.source]} | ${e.original} | ${e.meaning}`).join("\n") : "없음",
+    saju: input.saju
+      ? `- 타고난 기운(태어난 날의 일간 오행): ${ELEMENT_NAME[input.saju.element]}, ${input.saju.yinYang}\n- 꿈 상징과의 사이: ${input.saju.relation ?? "견줄 상징 없음 (타고난 기운만 가볍게 짚기)"}`
+      : "없음",
   };
   return PROMPT_TEMPLATE.replace(/\{\{(\w+)\}\}/g, (_match, key: string) => values[key]);
 }

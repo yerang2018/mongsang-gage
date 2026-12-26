@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Brand from "@/app/brand";
 import DreamCover from "@/app/dream-cover";
+import { LORE_COUNT } from "@/lib/dream-lore";
 import { EXAMPLE_DREAM, EXAMPLE_SELLER } from "@/lib/example-dream";
 import { BEAD_REWARDS } from "@/lib/grades";
 import { getBestsellers } from "@/lib/sell-to-many";
@@ -51,6 +52,9 @@ export default async function GuidePage() {
         <div className="mt-3 divide-y divide-white/10 border-y border-white/10">
           <Faq q="구슬이 뭐예요?">
             꿈을 살 때 쓰는 몽상가게 돈이에요. 처음 시작하면 {BEAD_REWARDS.signupAnonymous}개를 받고, 꿈을 적으면 {BEAD_REWARDS.dreamRecord}개씩 하루 {BEAD_REWARDS.dreamRecordDailyLimit}번까지 받아요. 부족하면 충전할 수 있고, 현금으로 바꿀 수는 없어요.
+          </Faq>
+          <Faq q="해몽은 무엇을 근거로 하나요?">
+            옛 해몽서 『주공해몽』, 『잠부론』, 『열자』의 구절 {LORE_COUNT}개를 모은 사전에서 내 꿈에 맞는 구절을 찾아 AI가 함께 풀어요. 생년월일을 적으면 한국천문연구원 자료를 바탕으로 만든 만세력 계산으로 타고난 기운도 살펴요. 어떤 구절을 참고했는지는 해몽 결과에 적혀 있어요. 재미로 보는 해몽이에요.
           </Faq>
           <Faq q="내 꿈이 다른 사람에게 보이나요?">소장한 꿈은 나만 봐요. 판매하는 꿈은 제목, 해몽 한 줄, 꿈 이야기 앞부분만 보이고 전체는 산 사람만 봐요.</Faq>
           <Faq q="팔다가 그만둘 수 있나요?">네. MY에서 그 꿈을 열고 ‘판매 그만하고 소장하기’를 누르면 장터에서 내려가요. 이미 산 사람은 계속 볼 수 있어요.</Faq>

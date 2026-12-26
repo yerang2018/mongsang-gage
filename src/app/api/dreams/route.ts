@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
-import { DEFAULT_CHARACTER_DESC, readingOf } from "@/lib/dream";
+import { basisOf, DEFAULT_CHARACTER_DESC, readingOf } from "@/lib/dream";
+import { matchLore } from "@/lib/dream-lore";
+import { sajuOf } from "@/lib/saju";
 import { DreamInputSchema, type DreamRequestInput } from "@/lib/dream-input";
 import { GeminiBusyError, GeminiError, interpretDream, isGeminiConfigured, type DreamProgress } from "@/lib/gemini";
 import { gradeForScore } from "@/lib/grades";
@@ -60,6 +62,9 @@ async function interpretAndSave(
   input: DreamRequestInput,
   send: (e: DreamStreamEvent) => void,
 ): Promise<DreamStreamEvent> {
+  // 해몽 근거: 꿈 글과 맞는 옛 해몽서 구절, 그리고 생년월일이 있으면 만세력 계산 (생년월일 자체는 AI에게 보내지 않아요)
+  const lore = matchLore(input.dreamText);
+  const saju = sajuOf(input.birthDate, input.birthTime, lore.element);
   let ai;
   try {
     ai = await interpretDream(
@@ -72,6 +77,8 @@ async function interpretAndSave(
         upcoming: input.upcoming,
         mood: input.mood,
         when: input.when,
+        lore: lore.entries,
+        saju,
       },
       send,
       { userId },
@@ -103,7 +110,7 @@ async function interpretAndSave(
       p_interpretation: ai.interpretation,
       p_lucky: null, // 예전 DB 함수 인자는 유지하되, 행운의 색·물건은 더 만들지 않아요.
       p_panels: [], // 4컷 그림 보류 중이라 콘티를 만들지 않음
-      p_reading: readingOf(ai, input.upcoming),
+      p_reading: readingOf(ai, input.upcoming, basisOf(ai, lore.entries, saju)),
     })
     .single<{ dream_id: string; beads_awarded: number }>();
 
