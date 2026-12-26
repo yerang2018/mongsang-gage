@@ -33,11 +33,11 @@ export function KeepOrSell({ dreamId, price, many }: { dreamId: string; price: n
     }
   }
 
-  const card = (on: boolean) => `flex min-h-28 flex-col items-center justify-center gap-1 rounded-2xl border px-3 py-4 text-center ${on ? "border-moon bg-moon text-night" : "border-moon/25 bg-night"}`;
+  const card = (on: boolean) => `flex min-h-28 flex-col items-center justify-center gap-2 rounded-2xl border p-4 text-center ${on ? "border-moon bg-moon text-night" : "border-moon/25 bg-night"}`;
   return (
     <section aria-labelledby="keep-or-sell">
       <h2 id="keep-or-sell" className="text-center font-title text-xl">이 꿈, 어떻게 할까요?</h2>
-      <div className="mt-4 grid grid-cols-2 gap-3">
+      <div className="mt-4 grid grid-cols-2 gap-4">
         <button type="button" aria-pressed={choice === "keep"} onClick={() => setChoice("keep")} className={card(choice === "keep")}>
           <span className="font-cute text-lg">소장하기</span>
           <span className="text-xs break-keep opacity-80">나만 볼래요</span>
@@ -56,17 +56,17 @@ export function KeepOrSell({ dreamId, price, many }: { dreamId: string; price: n
       )}
       {choice === "sell" && (
         <div className="mt-4">
-          <p className="mb-3 text-sm leading-relaxed break-keep text-white/75">장터에는 제목, 해몽 한 줄, 꿈 이야기 앞부분만 보여요. 전체는 산 사람만 봐요.</p>
+          <p className="mb-4 text-sm leading-relaxed break-keep text-white/75">장터에는 제목, 해몽 한 줄, 꿈 이야기 앞부분만 보여요. 전체는 산 사람만 봐요.</p>
           <PledgeCheck checked={pledged} onChange={setPledged} />
           <button
             type="button"
             onClick={sell}
             disabled={loading || !pledged}
-            className="mt-3 w-full rounded-2xl bg-moon py-4 font-cute text-lg text-night active:scale-[0.98] disabled:opacity-40"
+            className="mt-4 w-full rounded-2xl bg-moon py-4 font-cute text-lg text-night active:scale-[0.98] disabled:opacity-40"
           >
             {loading ? "장터에 올리는 중…" : "장터에 올리기"}
           </button>
-          {error && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-600">{error}</p>}
+          {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-600">{error}</p>}
         </div>
       )}
     </section>
@@ -96,7 +96,7 @@ function StopSelling({ dreamId }: { dreamId: string }) {
 
   if (!asking) {
     return (
-      <button type="button" onClick={() => setAsking(true)} className="mt-3 min-h-11 w-full text-sm text-white/70 underline underline-offset-4">
+      <button type="button" onClick={() => setAsking(true)} className="mt-4 min-h-11 w-full text-sm text-white/70 underline underline-offset-4">
         판매 그만하고 소장하기
       </button>
     );
@@ -104,11 +104,11 @@ function StopSelling({ dreamId }: { dreamId: string }) {
   return (
     <div className="mt-4">
       <p className="text-center text-sm break-keep">장터에서 내리고 나만 볼까요? 이미 산 사람은 계속 볼 수 있어요.</p>
-      <div className="mt-3 grid grid-cols-2 gap-2">
+      <div className="mt-4 grid grid-cols-2 gap-2">
         <button type="button" disabled={loading} onClick={() => setAsking(false)} className="min-h-12 rounded-xl bg-night font-cute">계속 팔기</button>
         <button type="button" disabled={loading} onClick={stop} className="min-h-12 rounded-xl bg-moon font-cute text-night disabled:opacity-40">{loading ? "내리는 중…" : "소장하기"}</button>
       </div>
-      {error && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-600">{error}</p>}
+      {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-600">{error}</p>}
     </div>
   );
 }
@@ -117,9 +117,9 @@ function StopSelling({ dreamId }: { dreamId: string }) {
 export function SharePanel({ dreamId, title, expiresAt }: { dreamId: string; title: string; expiresAt?: string | null }) {
   const path = `/sale/${dreamId}`;
   return (
-    <div className="rounded-2xl border border-moon/40 bg-moon/10 p-5">
+    <div className="rounded-2xl border border-moon/40 bg-moon/10 p-4">
       <p className="font-cute text-lg text-moon">장터에서 팔고 있어요</p>
-      <p className="mt-1 text-sm break-keep text-white/70">링크를 보내면 친구가 이 꿈을 살 수 있어요.</p>
+      <p className="mt-2 text-sm break-keep text-white/70">링크를 보내면 친구가 이 꿈을 살 수 있어요.</p>
       {expiresAt && <Countdown until={expiresAt} className="mt-2 block text-xs text-white/60" />}
       <div className="mt-4">
         <ShareButtons compact target="sale" id={dreamId} path={path} title="몽상가게 · 꿈 팔아요" text={`🌙 내 꿈 "${title}" 사 갈 사람? 몽상가게에 올렸어!`} label="공유하기" />

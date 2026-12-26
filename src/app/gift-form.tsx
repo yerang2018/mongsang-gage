@@ -60,9 +60,9 @@ export default function GiftForm({
 
   if (token) {
     return (
-      <div className="rounded-2xl border border-moon/40 bg-moon/10 p-5">
+      <div className="rounded-2xl border border-moon/40 bg-moon/10 p-4">
         <p className="font-cute text-lg text-moon">{toSelf ? "🪄 내 부적이 준비됐어요" : "선물이 준비됐어요"}</p>
-        <p className="mt-1 text-sm break-keep text-white/80">
+        <p className="mt-2 text-sm break-keep text-white/80">
           {openAt ? `${formatOpenAt(openAt)}에 열려요. ` : "지금 바로 열려요. "}
           {toSelf ? "링크를 저장해 두세요." : "링크를 친구에게 보내 주세요. 친구는 로그인 없이 열 수 있어요."}
         </p>
@@ -94,9 +94,9 @@ export default function GiftForm({
           <input value={recipient} onChange={(e) => setRecipient(e.target.value)} maxLength={12} placeholder="예) 민지" className={input} />
         </label>
       )}
-      <details className="rounded-xl bg-white/5 p-3">
+      <details className="rounded-xl bg-white/5 p-4">
         <summary className="cursor-pointer text-sm text-white/70">메시지·보내는 이름·예약 설정</summary>
-        <div className="mt-3 space-y-4">
+        <div className="mt-4 space-y-4">
       <label className="block text-sm text-white/80">
         보내는 사람 이름
         <input value={sender} onChange={(e) => setSender(e.target.value)} maxLength={12} className={input} />
@@ -134,7 +134,7 @@ export default function GiftForm({
       >
         {busy ? "만드는 중…" : toSelf ? "내 부적 만들기" : "이 꿈으로 선물 준비하기"}
       </button>
-      {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-600">{error}</p>}
+      {error && <p className="rounded-xl bg-red-50 p-4 text-sm text-red-600">{error}</p>}
     </div>
   );
 }

@@ -35,18 +35,18 @@ export default function FakeDoor({
           aria-modal="true"
           aria-label="곧 열려요"
           onClick={() => setOpen(false)}
-          className="fixed inset-0 z-50 flex items-end justify-center bg-background/80 p-5"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-background/80 p-4"
         >
           <div onClick={(e) => e.stopPropagation()} className="kk-fade-up w-full max-w-sm rounded-3xl bg-night p-6 text-center shadow-2xl">
             <MoonMark size={40} className="kk-float mx-auto text-moon" />
-            <p className="mt-3 font-cute text-2xl text-moon">곧 열려요!</p>
+            <p className="mt-4 font-cute text-2xl text-moon">곧 열려요!</p>
             <p className="mt-2 text-sm leading-relaxed break-keep text-white/70">
               <b className="text-white">{feature}</b> 기능을 준비하고 있어요.
             </p>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="mt-5 min-h-12 w-full rounded-2xl bg-moon font-cute text-lg text-night active:scale-[0.98]"
+              className="mt-6 min-h-12 w-full rounded-2xl bg-moon font-cute text-lg text-night active:scale-[0.98]"
             >
               기다릴게요
             </button>

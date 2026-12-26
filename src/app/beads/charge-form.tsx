@@ -39,10 +39,10 @@ export default function ChargeForm() {
             role="radio"
             aria-checked={packId === p.id}
             onClick={() => setPackId(p.id)}
-            className={`min-h-24 rounded-xl border p-3 text-center ${packId === p.id ? "border-moon bg-moon/5 text-moon" : "border-white/10 bg-transparent"}`}
+            className={`min-h-24 rounded-xl border p-4 text-center ${packId === p.id ? "border-moon bg-moon/5 text-moon" : "border-white/10 bg-transparent"}`}
           >
             <span className="block font-cute text-xl">{p.beads.toLocaleString()}<span className="ml-0.5 text-sm">개</span></span>
-            <span className={`mt-1 block text-sm ${packId === p.id ? "text-moon/80" : "text-white/60"}`}>{p.won.toLocaleString()}원</span>
+            <span className={`mt-2 block text-sm ${packId === p.id ? "text-moon/80" : "text-white/60"}`}>{p.won.toLocaleString()}원</span>
           </button>
         ))}
       </div>
@@ -54,7 +54,7 @@ export default function ChargeForm() {
       >
         {busy ? "주문 만드는 중…" : `${pack.won.toLocaleString()}원 충전하기`}
       </button>
-      {error && <p className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-600">{error}</p>}
+      {error && <p className="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-600">{error}</p>}
     </div>
   );
 }

@@ -20,11 +20,11 @@ export default function ExamplePage() {
         </Link>
       </div>
 
-      <p className="mt-5 rounded-2xl border border-moon/50 bg-moon/10 p-4 text-sm leading-relaxed break-keep text-moon">
+      <p className="mt-6 rounded-2xl border border-moon/50 bg-moon/10 p-4 text-sm leading-relaxed break-keep text-moon">
         <b>예시 화면이에요.</b> 운영자가 지어낸 꿈과 닉네임으로 만들었어요. 실제로 꿈을 사면 이런 모양으로 열려요.
       </p>
 
-      <p className="mt-5 rounded-xl bg-moon/15 p-3 text-sm text-moon">
+      <p className="mt-6 rounded-xl bg-moon/15 p-4 text-sm text-moon">
         🧧 {EXAMPLE_SELLER}(예시)님에게 산 꿈이에요
       </p>
 
@@ -32,7 +32,7 @@ export default function ExamplePage() {
         <p className="text-xs text-white/60">해몽 예시</p>
         <h1 className="mt-2 font-title text-2xl font-bold">{d.title}</h1>
         <p className="mt-4 font-cute text-4xl text-moon">{grade?.name}</p>
-        <p className="mt-1 text-xs text-white/60">
+        <p className="mt-2 text-xs text-white/60">
           {d.grade}등급, 길몽 점수 {d.luck_score}점, 꿈값 {grade ? priceLabel(grade) : ""}
         </p>
         <div className="mt-4 flex flex-wrap justify-center gap-2">
@@ -47,10 +47,10 @@ export default function ExamplePage() {
             </span>
           ))}
         </div>
-        <p className="mt-5 font-cute text-lg">“{d.headline}”</p>
+        <p className="mt-6 font-cute text-lg">“{d.headline}”</p>
       </section>
 
-      <section className="mt-4 rounded-2xl bg-white/5 p-5 text-sm leading-relaxed">
+      <section className="mt-4 rounded-2xl bg-white/5 p-4 text-sm leading-relaxed">
         <h2 className="font-cute text-white/70">친구가 꾼 꿈 원문</h2>
         <p className="mt-2 whitespace-pre-wrap text-white/85">{d.text}</p>
       </section>
@@ -59,14 +59,14 @@ export default function ExamplePage() {
 
       <section className="mt-6">
         <h2 className="font-title text-lg font-bold">📜 꿈 매매 증서</h2>
-        <p className="mt-1 text-sm break-keep text-white/70">{CERTIFICATE_PHRASE}</p>
+        <p className="mt-2 text-sm break-keep text-white/70">{CERTIFICATE_PHRASE}</p>
         {/* eslint-disable-next-line @next/next/no-img-element -- 서버가 그린 예시 증서 그림 */}
         <img
           src="/example/certificate.png?v=dream-contract-1"
           alt={`${d.title} 예시 매매 증서, ${EXAMPLE_SELLER}에서 ${EXAMPLE_BUYER}에게, 응원 한마디: ${EXAMPLE_CHEER}`}
           width={1080}
           height={1528}
-          className="mt-3 w-full bg-night"
+          className="mt-4 w-full bg-night"
         />
       </section>
 

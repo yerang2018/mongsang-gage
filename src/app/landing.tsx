@@ -113,7 +113,7 @@ function LandingBody({ mode, guest }: { mode: "login" | "nickname"; guest: boole
 
   return (
     <section className="kk-landing flex min-h-[calc(100svh-3.5rem)] flex-col items-center justify-center text-center">
-      <div className="w-full max-w-xs pb-8">
+      <div className="w-full max-w-xs pb-6">
         {/* h1은 전역 규칙(globals.css)이 고운바탕으로 덮어쓰므로, 송명체가 나오게 글꼴을 직접 지정 */}
         <h1
           className="font-brand text-[2.5rem] leading-tight text-moon"
@@ -123,15 +123,15 @@ function LandingBody({ mode, guest }: { mode: "login" | "nickname"; guest: boole
         </h1>
         {mode === "login" ? (
           <>
-            <p className="mt-5 font-title text-xl leading-relaxed break-keep">
+            <p className="mt-6 font-title text-xl leading-relaxed break-keep">
               꿈을 적으면 해몽해 드려요.
               <br />
               좋은 꿈은 사고팔 수 있어요.
             </p>
             {/* 2026-12-20 "뭔 앱인지 잘 모르겠다는 후기" → 하는 일을 순서대로 세 줄 */}
-            <ol className="mt-8 space-y-3 text-left">
+            <ol className="mt-6 space-y-4 text-left">
               {STEPS.map((step, i) => (
-                <li key={step} className="flex items-center gap-3 text-base break-keep">
+                <li key={step} className="flex items-center gap-4 text-base break-keep">
                   <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-moon/10 font-title text-moon">{i + 1}</span>
                   {step}
                 </li>
@@ -141,7 +141,7 @@ function LandingBody({ mode, guest }: { mode: "login" | "nickname"; guest: boole
               type="button"
               onClick={kakaoLogin}
               disabled={saving}
-              className="mt-9 min-h-14 w-full rounded-xl bg-[#FEE500] px-5 py-4 text-base font-medium text-[#191919] transition-opacity hover:opacity-90 active:opacity-80 disabled:opacity-40"
+              className="mt-6 min-h-14 w-full rounded-xl bg-[#FEE500] px-6 py-4 text-base font-medium text-[#191919] transition-opacity hover:opacity-90 active:opacity-80 disabled:opacity-40"
             >
               {saving ? "연결하는 중…" : "카카오로 시작하기"}
             </button>
@@ -149,18 +149,18 @@ function LandingBody({ mode, guest }: { mode: "login" | "nickname"; guest: boole
               type="button"
               onClick={guestStart}
               disabled={saving}
-              className="mt-3 min-h-14 w-full rounded-xl border border-white/15 px-5 py-4 text-base font-medium text-[#191919] transition-opacity hover:opacity-90 active:opacity-80 disabled:opacity-40"
+              className="mt-4 min-h-14 w-full rounded-xl border border-white/15 px-6 py-4 text-base font-medium text-[#191919] transition-opacity hover:opacity-90 active:opacity-80 disabled:opacity-40"
             >
               게스트로 들어가기
             </button>
-            <p className="mt-4 flex justify-center gap-5 text-sm">
+            <p className="mt-4 flex justify-center gap-6 text-sm">
               <Link href="/guide" className="inline-flex min-h-11 items-center text-moon underline underline-offset-4">사용방법</Link>
               <Link href="/market" className="inline-flex min-h-11 items-center text-moon underline underline-offset-4">장터 구경하기</Link>
             </p>
             {error && <p role="alert" className="mt-4 text-sm text-red-600">{error}</p>}
           </>
         ) : (
-          <div className="mt-10">
+          <div className="mt-6">
             <h2 className="font-title text-2xl leading-relaxed">어떻게 불러드릴까요?</h2>
             <form onSubmit={save} className="mt-6">
               <label htmlFor="nickname" className="sr-only">닉네임</label>
@@ -175,11 +175,11 @@ function LandingBody({ mode, guest }: { mode: "login" | "nickname"; guest: boole
               <p className="mt-2 text-right text-xs text-white/60">{length}/12 (2자 이상)</p>
               <button
                 disabled={saving || length < 2}
-                className="mt-5 min-h-14 w-full rounded-xl bg-moon px-5 py-4 font-cute text-base text-night active:opacity-80 disabled:opacity-40"
+                className="mt-6 min-h-14 w-full rounded-xl bg-moon px-6 py-4 font-cute text-base text-night active:opacity-80 disabled:opacity-40"
               >
                 {saving ? "준비하는 중…" : "이 이름으로 시작하기"}
               </button>
-              {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-600">{error}</p>}
+              {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-600">{error}</p>}
             </form>
             <p className="mt-6 text-sm text-moon">시작 선물 꿈 구슬 {BEAD_REWARDS.signupAnonymous.toLocaleString()}개</p>
             {!guest && <p className="mt-6 text-xs leading-relaxed text-white/60">다음에도 같은 카카오 계정으로 로그인하면 이 닉네임과 꿈·구슬을 그대로 사용할 수 있어요.</p>}

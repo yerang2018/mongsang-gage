@@ -36,26 +36,26 @@ export default async function TradePage({ params }: { params: Promise<{ id: stri
             : `${c.buyer_nickname}님이 응원 한마디를 건네고 "${c.title}" 꿈을 샀어요.`}
       </p>
       {c.cheer_message && (
-        <p className="mt-3 rounded-2xl bg-white/10 p-4 text-sm break-keep">
+        <p className="mt-4 rounded-2xl bg-white/10 p-4 text-sm break-keep">
           <span className="block text-xs text-white/60">{isBuyer ? "내가 건넨 응원 한마디" : "받은 응원 한마디"}</span>“{c.cheer_message}”
         </p>
       )}
 
       {isBuyer && (
-        <Link href={`/dreams/${c.dream_id}`} className="mt-5 block w-full rounded-2xl bg-moon py-4 text-center font-cute text-lg text-night active:scale-[0.98]">
+        <Link href={`/dreams/${c.dream_id}`} className="mt-6 block w-full rounded-2xl bg-moon py-4 text-center font-cute text-lg text-night active:scale-[0.98]">
           꿈 이야기와 해몽 보기
         </Link>
       )}
 
-      <h2 className="mt-8 font-title text-lg font-bold">꿈 양도·양수 계약서</h2>
-      <p className="mt-1 text-sm break-keep text-white/70">{CERTIFICATE_PHRASE}</p>
+      <h2 className="mt-6 font-title text-lg font-bold">꿈 양도·양수 계약서</h2>
+      <p className="mt-2 text-sm break-keep text-white/70">{CERTIFICATE_PHRASE}</p>
       {/* eslint-disable-next-line @next/next/no-img-element -- 서버가 그린 증서 그림을 그대로 보여 줌 */}
       <img src={imageUrl} alt={`${c.title} 꿈 매매 증서`} width={1080} height={1528} className="mt-4 w-full bg-night" />
 
       <SaveShare imageUrl={imageUrl} title={c.title} tradeId={id} />
 
       {isBuyer && <PurchasedEnergy buyerName={c.buyer_nickname} tags={dream?.luck_tags ?? []} symbols={dream?.symbols ?? []} />}
-      <div className="mt-7 grid grid-cols-2 gap-3">
+      <div className="mt-6 grid grid-cols-2 gap-4">
         <Link href="/" className="flex min-h-12 items-center justify-center rounded-xl bg-moon px-3 text-sm font-medium text-night">내 꿈서랍으로 가기</Link>
         <Link href="/market" className="flex min-h-12 items-center justify-center rounded-xl border border-moon/25 px-3 text-sm font-medium text-moon">장터 더 둘러보기</Link>
       </div>

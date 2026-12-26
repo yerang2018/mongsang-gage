@@ -41,7 +41,7 @@ function LoginForm() {
 
   if (sent) {
     return (
-      <div className="mt-10 rounded-2xl bg-white/10 p-5 text-sm leading-relaxed">
+      <div className="mt-6 rounded-2xl bg-white/10 p-4 text-sm leading-relaxed">
         <p className="font-cute text-lg text-moon">📮 메일을 보냈어요!</p>
         <p className="mt-2">
           <b>{email}</b> 메일함에서 로그인 링크를 눌러 주세요. 이 브라우저에서 열어야 로그인돼요.
@@ -52,7 +52,7 @@ function LoginForm() {
   }
 
   return (
-    <form onSubmit={sendLink} className="mt-8">
+    <form onSubmit={sendLink} className="mt-6">
       <label className="block text-sm text-white/70">
         이메일
         <input
@@ -66,11 +66,11 @@ function LoginForm() {
       </label>
       <button
         disabled={sending}
-        className="mt-5 w-full rounded-2xl bg-moon py-4 font-cute text-lg text-night active:scale-[0.98] disabled:opacity-40"
+        className="mt-6 w-full rounded-2xl bg-moon py-4 font-cute text-lg text-night active:scale-[0.98] disabled:opacity-40"
       >
         {sending ? "보내는 중…" : "로그인 링크 받기"}
       </button>
-      {error && <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-600">{error}</p>}
+      {error && <p className="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-600">{error}</p>}
       <p className="mt-4 text-xs text-white/60">비밀번호 없이, 메일로 온 링크를 누르면 로그인돼요. 처음이면 자동으로 가입돼요.</p>
     </form>
   );

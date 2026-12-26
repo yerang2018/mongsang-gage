@@ -64,25 +64,25 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
       </header>
 
       <div className="kk-market-news"><MarketTicker items={buildBuzz(allListings, recent)} /></div>
-      <div className="kk-market-heading mt-5 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
+      <div className="kk-market-heading mt-6 flex items-center justify-between">
+        <div className="flex items-center gap-2">
           <h1 className="font-title text-[28px] font-bold leading-snug"><Link href="/market" aria-label="꿈 장터 첫 화면으로">꿈 장터</Link></h1>
           <MoonMark size={22} className="text-moon/65" />
         </div>
-        <Link href="/grades" className="inline-flex min-h-11 items-center gap-1 text-sm text-white/60">
+        <Link href="/grades" className="inline-flex min-h-11 items-center gap-2 text-sm text-white/60">
           등급 안내 ›
         </Link>
       </div>
-      <p className="mt-1 text-sm break-keep text-white/70">꿈을 사면 꿈 이야기와 해몽이 모두 열려요.</p>
+      <p className="mt-2 text-sm break-keep text-white/70">꿈을 사면 꿈 이야기와 해몽이 모두 열려요.</p>
       <MarketSearchForm query={query} sort={sort} grade={grade} />
 
       {bestsellers && <BestsellerShelf items={bestsellers} />}
 
       {/* 정렬은 목록을 내려 볼 때 위에 붙어요. */}
-      <div className="kk-market-filters sticky top-0 z-30 -mx-5 mt-6 border-b border-white/10 bg-background px-5">
-        <div className="flex items-center justify-between gap-1">
+      <div className="kk-market-filters sticky top-0 z-30 -mx-4 mt-6 border-b border-white/10 bg-background px-4">
+        <div className="flex items-center justify-between gap-2">
           <p className="text-sm text-white/70">{query ? "찾은 꿈" : "판매 중"} {listings.length}개</p>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-2">
             <GradeSelect
               value={grade ?? ""}
               options={[
@@ -102,12 +102,12 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
       </div>
 
       {listingError ? (
-        <p className="mt-6 rounded-xl bg-white/5 p-5 text-sm text-white/70">장터를 불러오지 못했어요. 잠시 뒤 다시 확인해 주세요.</p>
+        <p className="mt-6 rounded-xl bg-white/5 p-4 text-sm text-white/70">장터를 불러오지 못했어요. 잠시 뒤 다시 확인해 주세요.</p>
       ) : listings.length === 0 ? (
-        <div className="kk-market-empty mt-6 rounded-2xl px-6 py-8 text-center text-sm text-white/60">
+        <div className="kk-market-empty mt-6 rounded-2xl p-6 text-center text-sm text-white/60">
           <MoonMark size={36} className="mx-auto text-moon/65" />
           <p className="mt-4">{grade ? `${gradeName} 꿈은 아직 장터에 없어요.` : query ? "찾는 꿈이 아직 장터에 없어요." : "아직 장터에 나온 꿈이 없어요."}</p>
-          <Link href={grade || query ? "/market" : writeHref} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-moon px-5 font-cute text-night">
+          <Link href={grade || query ? "/market" : writeHref} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-moon px-6 font-cute text-night">
             {grade || query ? "전체 꿈 보기" : "내 꿈 해몽받기"}
           </Link>
         </div>
@@ -126,10 +126,10 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
       )}
 
       {/* 중고 거래 앱의 "글쓰기"처럼 오른쪽 아래에 떠 있는 버튼 */}
-      <div className="kk-fab kk-market-actions pointer-events-none fixed inset-x-0 bottom-5 z-40 mx-auto flex max-w-md justify-end px-5">
+      <div className="kk-fab kk-market-actions pointer-events-none fixed inset-x-0 bottom-4 z-40 mx-auto flex max-w-md justify-end px-4">
         <Link
           href={writeHref}
-          className="kk-market-compose pointer-events-auto inline-flex min-h-12 items-center rounded-full bg-moon px-5 font-cute text-base text-night active:scale-[0.97]"
+          className="kk-market-compose pointer-events-auto inline-flex min-h-12 items-center rounded-full bg-moon px-6 font-cute text-base text-night active:scale-[0.97]"
         >
           + 내 꿈 해몽받기
         </Link>
@@ -147,12 +147,12 @@ function BestsellerShelf({ items }: { items: Bestseller[] }) {
       {items.length === 0 ? (
         <p className="mt-2 text-sm break-keep text-white/60">아직 자리가 비어 있어요. 가장 많이 팔린 꿈이 여기에 올라와요.</p>
       ) : (
-        <ol className="-mx-5 mt-3 flex snap-x gap-3 overflow-x-auto px-5 pb-2">
+        <ol className="-mx-4 mt-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2">
           {items.map((d, i) => (
-            <li key={d.dream_id} className="w-36 shrink-0 snap-start scroll-ml-5">
+            <li key={d.dream_id} className="w-36 shrink-0 snap-start scroll-ml-4">
               <Link href={`/sale/${d.dream_id}`} className="block">
                 <DreamCover id={d.dream_id} title={d.title} photo={d.photo} tags={d.luck_tags} by={`${d.seller_nickname}님의 꿈`} size="shelf" />
-                <p className="mt-2 flex items-baseline gap-1.5 text-sm">
+                <p className="mt-2 flex items-baseline gap-2 text-sm">
                   <b className="font-title text-lg text-moon">{i + 1}위</b>
                   <span className="text-white/70">{d.sales_count.toLocaleString()}명이 샀어요</span>
                 </p>

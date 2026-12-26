@@ -17,7 +17,7 @@ export default function BuyForm({ dreamId, priceType, price, viewer, responseId,
   const here = `/sale/${dreamId}`;
   const balance = viewer.kind === "member" ? viewer.balance : null;
   const short = balance !== null && balance < price;
-  const button = "inline-flex min-h-12 items-center justify-center rounded-xl bg-moon px-5 font-cute text-night disabled:opacity-40";
+  const button = "inline-flex min-h-12 items-center justify-center rounded-xl bg-moon px-6 font-cute text-night disabled:opacity-40";
 
   async function buy() {
     if (buying) return;
@@ -40,20 +40,20 @@ export default function BuyForm({ dreamId, priceType, price, viewer, responseId,
   if (viewer.kind === "seller") return <p className="text-sm text-white/60">내가 내놓은 꿈이에요.</p>;
   if (priceType !== "beads") return <p className="text-sm text-white/60">이전 판매 방식으로 등록된 꿈이에요. 판매자가 다시 등록하면 구매할 수 있어요.</p>;
   return <div className={bar ? "kk-buybar fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-background pb-[env(safe-area-inset-bottom)]" : "mt-4"}>
-    <div className={bar ? "mx-auto max-w-md px-5 py-3" : ""}>
+    <div className={bar ? "mx-auto max-w-md p-4" : ""}>
       {confirming ? <div>
-        <p className="mb-3 text-center text-sm">구슬 {price.toLocaleString()}개로 이 꿈을 살까요?</p>
+        <p className="mb-4 text-center text-sm">구슬 {price.toLocaleString()}개로 이 꿈을 살까요?</p>
         <div className="grid grid-cols-2 gap-2">
           <button type="button" disabled={buying} onClick={() => setConfirming(false)} className="min-h-12 rounded-xl bg-white/5 font-cute">돌아가기</button>
           <button type="button" disabled={buying} onClick={buy} className={button}>{buying ? "사는 중…" : "꿈 사기"}</button>
         </div>
-      </div> : <div className="flex items-center justify-between gap-3">
+      </div> : <div className="flex items-center justify-between gap-4">
         <div><p className="font-medium">{price.toLocaleString()}구슬</p>{balance !== null && <p className="text-xs text-white/60">{short ? `${(price - balance).toLocaleString()}개가 모자라요` : `내 구슬 ${balance.toLocaleString()}개`}</p>}</div>
         {viewer.kind !== "member" ? <Link href={`/?next=${encodeURIComponent(here)}`} className={button}>닉네임 정하고 사기</Link>
           : short ? <Link href={`/beads?next=${encodeURIComponent(here)}`} className={button}>구슬 충전하기</Link>
           : <button type="button" onClick={() => setConfirming(true)} className={button}>꿈 사기</button>}
       </div>}
-      {error && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-600">{error}</p>}
+      {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-600">{error}</p>}
     </div>
   </div>;
 }

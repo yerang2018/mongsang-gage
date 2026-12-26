@@ -36,19 +36,19 @@ export default async function BeadsPage({ searchParams }: { searchParams: Promis
         ← {next ? "꿈으로 돌아가기" : "꿈 서랍"}
       </Link>
       <h1 className="mt-4 font-title text-2xl font-bold">구슬 충전</h1>
-      <div className="mt-6 rounded-xl border border-moon/10 bg-moon/[0.025] p-5">
+      <div className="mt-6 rounded-xl border border-moon/10 bg-moon/[0.025] p-4">
         <p className="text-xs text-white/60">보유 구슬</p>
-        <p className="mt-2 text-3xl font-medium text-moon">{(summary?.bead_balance ?? 0).toLocaleString()}<span className="ml-1 text-base">개</span></p>
+        <p className="mt-2 text-3xl font-medium text-moon">{(summary?.bead_balance ?? 0).toLocaleString()}<span className="ml-2 text-base">개</span></p>
       </div>
 
       {pending.length > 0 && (
-        <section className="mt-6 space-y-3">
+        <section className="mt-6 space-y-4">
           {pending.map((o) => (
-            <div key={o.id} className="rounded-xl border border-moon/15 bg-moon/[0.025] p-5">
+            <div key={o.id} className="rounded-xl border border-moon/15 bg-moon/[0.025] p-4">
               <p className="text-sm text-moon">입금 대기</p>
               <p className="mt-2 text-sm">
                 송금 메모에 이 번호를 꼭 적어 주세요
-                <span className="mt-1 block font-cute text-4xl tracking-[0.2em] text-moon">{o.order_code}</span>
+                <span className="mt-2 block font-cute text-4xl tracking-[0.2em] text-moon">{o.order_code}</span>
               </p>
               <p className="mt-2 text-base">
                 보낼 금액 <b>{o.amount_won.toLocaleString()}원</b>, 받을 구슬 {o.beads.toLocaleString()}
@@ -72,7 +72,7 @@ export default async function BeadsPage({ searchParams }: { searchParams: Promis
                   카카오페이로 {o.amount_won.toLocaleString()}원 보내기
                 </a>
               ) : (
-                <p className="mt-4 rounded-xl bg-white/10 p-3 text-center text-sm">송금 링크를 준비하고 있어요</p>
+                <p className="mt-4 rounded-xl bg-white/10 p-4 text-center text-sm">송금 링크를 준비하고 있어요</p>
               )}
               {tossId ? (
                 <p className="mt-2 text-xs text-white/60">금액은 채워져 있어요. 토스에서 받는 분에게 보낼 메모에 {o.order_code}를 적어 주세요</p>
@@ -88,8 +88,8 @@ export default async function BeadsPage({ searchParams }: { searchParams: Promis
 
       <section className="mt-6">
         <h2 className="font-title text-lg font-bold">{pending.length > 0 ? "더 충전하기" : "얼마나 충전할까요?"}</h2>
-        <p className="mt-1 text-sm text-white/70">900원에 구슬 100개. 꿈을 사고팔 땐 수수료가 없어요.</p>
-        <div className="mt-3">
+        <p className="mt-2 text-sm text-white/70">900원에 구슬 100개. 꿈을 사고팔 땐 수수료가 없어요.</p>
+        <div className="mt-4">
           <ChargeForm />
         </div>
       </section>
@@ -99,7 +99,7 @@ export default async function BeadsPage({ searchParams }: { searchParams: Promis
           <h2 className="font-title text-base font-bold">지난 충전</h2>
           <ul className="mt-2 divide-y divide-white/10 text-sm">
             {done.map((o) => (
-              <li key={o.id} className="flex justify-between py-2.5">
+              <li key={o.id} className="flex justify-between py-2">
                 <span>
                   {o.order_code}, {o.amount_won.toLocaleString()}원
                 </span>
@@ -110,7 +110,7 @@ export default async function BeadsPage({ searchParams }: { searchParams: Promis
         </section>
       )}
 
-      <p className="mt-8 border-t border-white/10 pt-4 text-center text-xs text-white/60">
+      <p className="mt-6 border-t border-white/10 pt-4 text-center text-xs text-white/60">
         문의 메일 :{" "}
         <a href="mailto:woonyoungja@gmail.com" className="underline">
           woonyoungja@gmail.com

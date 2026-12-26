@@ -40,10 +40,10 @@ export default function DreamCover({ id, title, photo, tags, by, size }: Props) 
           <div className={`absolute rounded-[3px] border border-night/45 ${hero ? "inset-3" : "inset-1.5"}`} />
           <div className={`absolute text-night ${hero ? "inset-x-6 bottom-6" : "inset-x-3 bottom-3"}`}>
             <p className={`line-clamp-3 font-title break-keep ${hero ? "text-2xl leading-snug" : "text-sm leading-snug"}`}>{title}</p>
-            {by && <p className={`truncate opacity-85 ${hero ? "mt-2 text-xs" : "mt-1 text-[11px]"}`}>{by}</p>}
+            {by && <p className={`truncate opacity-85 ${hero ? "mt-2 text-xs" : "mt-2 text-[11px]"}`}>{by}</p>}
           </div>
           {hero && (
-            <p className="absolute left-6 top-6 flex items-center gap-1 font-brand text-xs text-night drop-shadow">
+            <p className="absolute left-6 top-6 flex items-center gap-2 font-brand text-xs text-night drop-shadow">
               <MoonMark size={14} />
               몽상가게
             </p>
@@ -59,7 +59,7 @@ export function CoverCredit({ photo }: { photo?: unknown }) {
   const image = photoOf(photo);
   if (!image) return null;
   return (
-    <p className="mt-3 text-center text-[11px] text-white/60">
+    <p className="mt-4 text-center text-[11px] text-white/60">
       사진{" "}
       <a href={image.author_url} target="_blank" rel="noreferrer" className="underline underline-offset-2">
         {image.author}

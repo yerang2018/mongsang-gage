@@ -74,7 +74,7 @@ export function GradeThumb({ code, small }: { code: string; small?: boolean }) {
       className={`relative flex shrink-0 flex-col items-center justify-center overflow-hidden rounded-lg bg-gradient-to-br ${THUMB[code] ?? THUMB.B} ${small ? "h-12 w-12" : "h-24 w-24"}`}
     >
       <span className={`font-cute leading-none ${small ? "text-xs" : "text-lg"}`}>{gradeByCode(code)?.name}</span>
-      {!small && <span className="mt-1 text-[11px] opacity-85">{code}</span>}
+      {!small && <span className="mt-2 text-[11px] opacity-85">{code}</span>}
     </div>
   );
 }
@@ -83,11 +83,11 @@ export function GradeThumb({ code, small }: { code: string; small?: boolean }) {
 export function RecentSales({ recent }: { recent: RecentSale[] }) {
   if (recent.length === 0) return null;
   return (
-    <section className="mt-8">
+    <section className="mt-6">
       <h2 className="font-title text-base font-bold">방금 팔린 꿈</h2>
-      <ul className="mt-1 divide-y divide-white/10">
+      <ul className="mt-2 divide-y divide-white/10">
         {recent.map((r) => (
-          <li key={`${r.dream_id}-${r.sold_at}`} className="flex items-center gap-3 py-3">
+          <li key={`${r.dream_id}-${r.sold_at}`} className="flex items-center gap-4 py-4">
             <div className="opacity-60">
               <GradeThumb code={r.grade} small />
             </div>
@@ -130,11 +130,11 @@ export function ListingRow({ d, mine, query, sort }: { d: Listing; mine: boolean
       <DreamCover id={d.dream_id} title={d.title} photo={d.photo} tags={d.luck_tags} size="thumb" />
       <div className="min-w-0 flex-1">
         <p className="line-clamp-2 text-base font-bold leading-snug break-keep">{d.title}</p>
-        <p className="mt-1.5 flex items-center gap-1.5 text-sm text-white/60">
+        <p className="mt-2 flex items-center gap-2 text-sm text-white/60">
           <GradeBadge code={d.grade} />
           <span className="truncate">{d.luck_tags.join(", ")}</span>
         </p>
-        <p className="mt-1.5 flex items-baseline gap-2 text-sm">
+        <p className="mt-2 flex items-baseline gap-2 text-sm">
           <b className="shrink-0">{d.price_type === "beads" ? `${d.price.toLocaleString()}구슬` : "응원 한마디"}</b>
           <span className="truncate text-xs text-white/60">{mine ? "내 꿈" : `${d.seller_nickname}님`}</span>
         </p>
@@ -150,15 +150,15 @@ export function ProductCard({ d, mine }: { d: Listing; mine: boolean }) {
     <Link href={`/sale/${d.dream_id}`} className="block active:opacity-80">
       <div className={`relative flex aspect-square flex-col items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br ${THUMB[d.grade] ?? THUMB.B}`}>
         <span className="font-cute text-3xl leading-none">{g?.name}</span>
-        <span className="mt-1.5 text-xs opacity-85">{d.grade}등급</span>
-        <span className="absolute left-2 top-2 flex gap-1">
+        <span className="mt-2 text-xs opacity-85">{d.grade}등급</span>
+        <span className="absolute left-2 top-2 flex gap-2">
           {mine && <span className="rounded-full bg-night/70 px-2 py-0.5 text-xs text-white">내 꿈</span>}
         </span>
         {d.luck_tags[0] && <span className="absolute bottom-2 left-2 rounded-full bg-night/50 px-2 py-0.5 text-xs text-white">#{d.luck_tags[0]}</span>}
       </div>
       <p className="mt-2 line-clamp-2 text-sm leading-snug font-bold break-keep">{d.title}</p>
-      <p className="mt-1 font-cute text-lg leading-none">{d.price_type === "beads" ? `🔮 ${d.price.toLocaleString()}` : "💌 응원 한마디"}</p>
-      <p className="mt-1 truncate text-xs text-white/60">
+      <p className="mt-2 font-cute text-lg leading-none">{d.price_type === "beads" ? `🔮 ${d.price.toLocaleString()}` : "💌 응원 한마디"}</p>
+      <p className="mt-2 truncate text-xs text-white/60">
         {mine ? "내 꿈" : `${d.seller_nickname}님`}
         {d.listed_at && (
           <>

@@ -20,7 +20,7 @@ export default function MarketTicker({ items, compact = false }: { items: Buzz[]
     <Link
       href={b.href}
       aria-live="polite"
-      className={`flex min-h-11 items-center gap-2 overflow-hidden ${compact ? "text-xs" : "mt-3 rounded-full bg-white/10 px-4 text-sm"} active:scale-[0.99]`}
+      className={`flex min-h-11 items-center gap-2 overflow-hidden ${compact ? "text-xs" : "mt-4 rounded-full bg-white/10 px-4 text-sm"} active:scale-[0.99]`}
     >
       <span className="kk-twinkle h-2 w-2 shrink-0 rounded-full bg-moon" aria-hidden />
       <span key={b.key} className="kk-fade-up flex min-w-0 flex-1 items-center justify-between gap-2">
