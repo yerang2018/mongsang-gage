@@ -56,7 +56,7 @@ export default function ShareButtons({
   }
 
   const manualBox = manualLink && (
-    <div className="mt-2 rounded-xl bg-white/5 p-3 text-left">
+    <div className="mt-2 rounded-xl bg-white/5 p-4 text-left">
       <p className="text-xs text-white/70">자동 복사가 안 되는 화면이에요. 아래 링크를 길게 눌러 복사해 주세요</p>
       <input
         readOnly

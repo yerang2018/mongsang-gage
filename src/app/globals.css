@@ -116,14 +116,14 @@ main:has(.kk-buybar) { padding-bottom: calc(7rem + env(safe-area-inset-bottom));
 
 .kk-market-list > li > a {
   gap: 16px;
-  padding-top: 20px;
-  padding-bottom: 20px;
+  padding-top: 16px;
+  padding-bottom: 16px;
   border-radius: 12px;
 }
 
 
 .kk-market-recent > section {
-  margin-top: 28px;
+  margin-top: 24px;
   padding-top: 24px;
   border-top: 1px solid #efedf4;
 }
@@ -134,7 +134,7 @@ main:has(.kk-buybar) { padding-bottom: calc(7rem + env(safe-area-inset-bottom));
 
 @media (max-width: 359px) {
   .kk-market-list > li > a {
-    gap: 12px;
+    gap: 8px;
   }
 
   .kk-market-list > li > a > :first-child {
@@ -157,12 +157,11 @@ main:has(.kk-landing) > p { display: none; }
 main:has(.kk-onboarding) > p { display: none; }
 
 /* 기존 화면 구성은 유지하고 먹보라 톤과 간격만 정돈해요. */
-.kk-my header, .kk-market header { padding-bottom: 12px; border-bottom: 1px solid #eeeaf1; }
-.kk-my .kk-beads { border-color: #e8e2ed; background: #fcfbfd; padding-top: 16px; padding-bottom: 8px; }
+.kk-my header, .kk-market header { padding-bottom: 16px; border-bottom: 1px solid #eeeaf1; }
+.kk-my .kk-beads { border-color: #e8e2ed; background: #fcfbfd; padding-top: 16px; padding-bottom: 16px; }
 .kk-my .kk-profile { margin-top: 24px; }
 .kk-my .kk-shortcuts { border-color: #eeeaf1; }
-.kk-my .kk-records { margin-top: 28px; }
-.kk-market-list > li > a { padding-top: 18px; padding-bottom: 18px; }
+.kk-my .kk-records { margin-top: 24px; }
 
 /* 모든 버튼·버튼처럼 생긴 링크: 누르면 살짝 작아지고 어두워지는 효과 */
 button:not(:disabled),

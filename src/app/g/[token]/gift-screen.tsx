@@ -13,7 +13,7 @@ export default function GiftScreen({ g, token }: { g: GiftView; token: string })
     return (
       <div>
         <Brand />
-        <section className="mt-6 flex flex-col items-center rounded-3xl border border-moon/30 bg-gradient-to-b from-[#f4f0ff] to-[#e7defd] px-6 py-12 text-center">
+        <section className="mt-6 flex flex-col items-center rounded-3xl border border-moon/30 bg-gradient-to-b from-[#f4f0ff] to-[#e7defd] min-h-72 justify-center p-6 text-center">
           <MoonEnvelope />
           <p className="mt-6 font-title text-xl font-bold break-keep">
             {g.recipient_name}님에게
@@ -21,7 +21,7 @@ export default function GiftScreen({ g, token }: { g: GiftView; token: string })
             {g.sender_name}님이 꿈 선물을 보냈어요
           </p>
           <p className="mt-4 text-base text-moon">{formatOpenAt(g.open_at)}에 열려요</p>
-          <p className="mt-1 text-sm text-white/75">
+          <p className="mt-2 text-sm text-white/75">
             <OpenCountdown until={g.open_at} />
           </p>
         </section>
@@ -38,10 +38,10 @@ export default function GiftScreen({ g, token }: { g: GiftView; token: string })
       <p className="mt-6 text-sm text-moon">
         {g.kind === "luck_set" ? "🎁 행운 세트" : "💌 응원 카드"}, {forSelf(g) ? `${g.sender_name}님의 부적` : `${g.sender_name}님이 ${g.recipient_name}님에게`}
       </p>
-      {g.message && <p className="mt-3 rounded-2xl bg-white/10 p-4 text-base break-keep">“{g.message}”</p>}
+      {g.message && <p className="mt-4 rounded-2xl bg-white/10 p-4 text-base break-keep">“{g.message}”</p>}
 
       {g.kind === "luck_set" && (
-        <section className="mt-5">
+        <section className="mt-6">
           {/* eslint-disable-next-line @next/next/no-img-element -- 서버가 그린 부적 카드 그림 */}
           <img
             src={`/g/${token}/talisman.png`}
@@ -52,17 +52,17 @@ export default function GiftScreen({ g, token }: { g: GiftView; token: string })
           />
           <a
             href={`/g/${token}/talisman.png?download=1`}
-            className="mt-3 flex min-h-12 items-center justify-center rounded-2xl bg-moon font-cute text-lg text-night active:scale-[0.98]"
+            className="mt-4 flex min-h-12 items-center justify-center rounded-2xl bg-moon font-cute text-lg text-night active:scale-[0.98]"
           >
             부적 카드 저장하기
           </a>
         </section>
       )}
 
-      <section className="mt-5 rounded-3xl bg-white/10 p-6 text-center">
+      <section className="mt-6 rounded-3xl bg-white/10 p-6 text-center">
         <h1 className="font-title text-2xl font-bold break-keep">{g.title}</h1>
-        <p className="mt-3 font-cute text-4xl text-moon">{grade?.name}</p>
-        <div className="mt-3 flex flex-wrap justify-center gap-2">
+        <p className="mt-4 font-cute text-4xl text-moon">{grade?.name}</p>
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
           {(g.luck_tags ?? []).map((t) => (
             <span key={t} className="rounded-full bg-moon/20 px-3 py-1 text-xs text-moon">
               #{t}
@@ -75,7 +75,7 @@ export default function GiftScreen({ g, token }: { g: GiftView; token: string })
       {g.kind === "luck_set" && g.interpretation ? (
         <>
           {g.dream_text && (
-            <section className="mt-4 rounded-2xl bg-white/5 p-5 text-sm leading-relaxed">
+            <section className="mt-4 rounded-2xl bg-white/5 p-4 text-sm leading-relaxed">
               <h2 className="font-cute text-white/75">선물받은 꿈 원문</h2>
               <p className="mt-2 whitespace-pre-wrap text-white/85">{g.dream_text}</p>
             </section>
@@ -85,7 +85,7 @@ export default function GiftScreen({ g, token }: { g: GiftView; token: string })
       ) : (
         g.on_sale &&
         g.dream_id && (
-          <p className="mt-5 text-center text-sm break-keep text-white/75">
+          <p className="mt-6 text-center text-sm break-keep text-white/75">
             꿈 원문과 자세한 해몽이 궁금하다면{" "}
             <Link href={`/sale/${g.dream_id}`} className="inline-flex min-h-11 items-center text-moon underline underline-offset-4">
               장터에서 이 꿈 보기
@@ -100,7 +100,7 @@ export default function GiftScreen({ g, token }: { g: GiftView; token: string })
 
 function Cta() {
   return (
-    <div className="mt-8 space-y-2">
+    <div className="mt-6 space-y-2">
       <Link href="/" className="block w-full rounded-2xl bg-white/10 py-4 text-center font-cute text-lg active:scale-[0.98]">
         나도 어젯밤 꿈 해몽받기
       </Link>

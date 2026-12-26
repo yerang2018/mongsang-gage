@@ -25,7 +25,7 @@ export default function TabBar() {
               key={t.href}
               href={t.href}
               aria-current={on ? "page" : undefined}
-              className={`flex min-h-16 flex-col items-center justify-center gap-1 text-xs ${on ? "font-bold text-moon" : "text-white/60"}`}
+              className={`flex min-h-16 flex-col items-center justify-center gap-2 text-xs ${on ? "font-bold text-moon" : "text-white/60"}`}
             >
               {t.icon}
               {t.label}

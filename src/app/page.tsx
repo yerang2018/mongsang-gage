@@ -73,7 +73,7 @@ export default async function Home() {
 
 
       {/* 나의 당근처럼: 프로필 줄 → 꿈 올리기 → 구슬 칸 → 판 꿈·산 꿈 바로가기 → 목록 (2026-11-04) */}
-      <div className="kk-profile mt-5 flex items-center gap-3">
+      <div className="kk-profile mt-6 flex items-center gap-4">
         <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-moon/15 font-cute text-2xl text-moon">{profile.nickname.slice(0, 1)}</span>
         <div className="min-w-0">
           <p className="truncate text-sm text-white/65">{profile.nickname} 님의</p>
@@ -84,13 +84,13 @@ export default async function Home() {
 
       <Link
         href="/dreams/new"
-        className="mt-5 block w-full rounded-lg bg-moon py-4 text-center font-cute text-lg text-night active:scale-[0.98]"
+        className="mt-6 block w-full rounded-lg bg-moon py-4 text-center font-cute text-lg text-night active:scale-[0.98]"
       >
         꿈 적고 해몽받기
       </Link>
 
       {/* 꿈 구슬 잔액과 충전 */}
-      <section className="kk-beads relative mt-3 rounded-xl border border-white/10 px-4 pt-3">
+      <section className="kk-beads relative mt-4 rounded-xl border border-white/10 px-4 pt-4">
         <div className="flex items-center">
           <p className="text-xs text-white/60">꿈 구슬</p>
           <InfoTip label="꿈 구슬은 어디에 쓰나요?">
@@ -102,7 +102,7 @@ export default async function Home() {
             </span>
           </InfoTip>
         </div>
-        <div className="flex items-center justify-between pb-1">
+        <div className="flex items-center justify-between">
           <p className="text-2xl font-bold">
             {(summary?.bead_balance ?? 0).toLocaleString()}
             <span className="ml-0.5 text-base font-normal">개</span>
@@ -120,12 +120,12 @@ export default async function Home() {
         <Shortcut href="#bought" label="산 꿈" value={bought.length} />
       </nav>
 
-      <section className="mt-8" aria-labelledby="trade-history-heading">
+      <section className="mt-6" aria-labelledby="trade-history-heading">
         <h2 id="trade-history-heading" className="font-title text-xl">꿈 거래내역</h2>
         {tradeError ? (
-          <p className="mt-3 text-sm text-white/60">거래내역을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.</p>
+          <p className="mt-4 text-sm text-white/60">거래내역을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.</p>
         ) : (
-          <div className="mt-5 space-y-8">
+          <div className="mt-6 space-y-6">
             <TradeList id="sold" title="판 꿈" trades={sold} selling />
             <TradeList id="bought" title="산 꿈" trades={bought} />
           </div>
@@ -133,7 +133,7 @@ export default async function Home() {
       </section>
       {selling.length > 0 && <DreamList title="판매 중인 꿈" showSale dreams={selling} empty="" />}
       {kept.length > 0 && <DreamList title="소장 중인 꿈" dreams={kept} empty="" />}
-      {(myDreams ?? []).length === 0 && <p className="mt-8 text-center text-sm text-white/60">아직 적은 꿈이 없어요. 어젯밤 꿈부터 적어 보세요.</p>}
+      {(myDreams ?? []).length === 0 && <p className="mt-6 text-center text-sm text-white/60">아직 적은 꿈이 없어요. 어젯밤 꿈부터 적어 보세요.</p>}
 
       <TabBar />
     </div>
@@ -153,19 +153,19 @@ function Shortcut({ href, label, value }: { href: string; label: string; value: 
 function TradeList({ id, title, trades, selling = false }: { id: string; title: string; trades: TradeRow[]; selling?: boolean }) {
   return (
     <section id={id} className="min-w-0 scroll-mt-4">
-      <div className="flex items-center justify-between border-b border-white/15 pb-3">
+      <div className="flex items-center justify-between border-b border-white/15 pb-4">
         <h3 className="font-title text-lg">{title}</h3>
         <span className="text-xs text-white/65">{trades.length}건</span>
       </div>
       {trades.length === 0 ? (
-        <p className="py-5 text-sm text-white/60">{selling ? "아직 판 꿈이 없어요." : "아직 산 꿈이 없어요."}</p>
+        <p className="py-4 text-sm text-white/60">{selling ? "아직 판 꿈이 없어요." : "아직 산 꿈이 없어요."}</p>
       ) : (
         <ul className="divide-y divide-white/10">
           {trades.map((trade) => (
             <li key={trade.id}>
-              <Link href={`/trades/${trade.id}`} className="block py-5 active:opacity-70">
+              <Link href={`/trades/${trade.id}`} className="block py-4 active:opacity-70">
                 <p className="text-xs text-white/65">{new Date(trade.created_at).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" })}</p>
-                <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
+                <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
                   <p className="break-words text-base font-medium">{trade.dream?.title ?? "제목 없는 꿈"}</p>
                   <p className="text-right text-base font-medium text-moon">{trade.price_type === "beads" ? `${trade.price.toLocaleString()}구슬` : "응원 거래"}</p>
                 </div>
@@ -182,15 +182,15 @@ function TradeList({ id, title, trades, selling = false }: { id: string; title: 
 // 내 꿈 목록: 장터 목록처럼 왼쪽 등급 사진 자리 + 제목·날짜 (당근 판매내역처럼, 2026-11-04)
 function DreamList({ id, title, dreams, empty, showSale }: { id?: string; title: string; dreams: DreamRow[]; empty: string; showSale?: boolean }) {
   return (
-    <section id={id} className="kk-records min-w-0 mt-8 scroll-mt-4">
+    <section id={id} className="kk-records min-w-0 mt-6 scroll-mt-4">
       <h2 className="font-title text-lg font-bold">{title}</h2>
       {dreams.length === 0 ? (
         <p className="mt-2 text-sm text-white/60">{empty}</p>
       ) : (
-        <ul className="mt-1 divide-y divide-white/10">
+        <ul className="mt-2 divide-y divide-white/10">
           {dreams.map((d) => (
             <li key={d.id}>
-              <Link href={`/dreams/${d.id}`} className="flex items-center gap-3 py-3 active:bg-white/5">
+              <Link href={`/dreams/${d.id}`} className="flex items-center gap-4 py-4 active:bg-white/5">
                 <DreamCover id={d.id} title={d.title ?? ""} photo={d.photo} tags={d.luck_tags} size="mini" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate">{d.title ?? "제목 없는 꿈"}</span>
@@ -217,7 +217,7 @@ function DreamList({ id, title, dreams, empty, showSale }: { id?: string; title:
 // Supabase 키가 아직 없을 때 보이는 안내
 function SetupNeeded() {
   return (
-    <div className="rounded-2xl bg-white/10 p-5 text-sm leading-relaxed break-all">
+    <div className="rounded-2xl bg-white/10 p-4 text-sm leading-relaxed break-all">
       <p className="font-cute text-lg text-moon">🔧 설정이 필요해요</p>
       <p className="mt-2">
         <code>.env.local</code> 파일에 Supabase 주소(<code>NEXT_PUBLIC_SUPABASE_URL</code>)와 공개 키(

@@ -123,7 +123,7 @@ export default function NewDreamPage() {
       {/* 안 적어도 되는 칸은 접어 둠 (2026-12-20 "단순하게") */}
       <details className="mt-6 rounded-xl border border-white/10 px-4">
         <summary className="flex min-h-12 cursor-pointer items-center text-sm text-white/75">더 자세한 해몽을 원하면 (선택)</summary>
-        <div className="pb-5">
+        <div className="pb-4">
           <ChoiceChips label="그 꿈에서 느낀 기분은?" options={MOOD_OPTIONS} value={mood} onChange={setMood} />
           <label className="mt-6 block text-sm text-white/70">
             생년월일 (양력)
@@ -158,9 +158,9 @@ export default function NewDreamPage() {
       >
         {loading ? "꿈에 남은 징조를 읽는 중" : "해몽받기"}
       </button>
-      {error && <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-600">{error}</p>}
-      <p className="mt-3 text-center text-sm leading-relaxed break-keep text-white/70">해몽은 나만 볼 수 있어요. 팔지 말지는 결과를 보고 골라요.</p>
-      <p className="mt-1 text-center text-xs text-white/60">꿈을 적으면 구슬 {BEAD_REWARDS.dreamRecord}개 (하루 {BEAD_REWARDS.dreamRecordDailyLimit}번까지)</p>
+      {error && <p className="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-600">{error}</p>}
+      <p className="mt-4 text-center text-sm leading-relaxed break-keep text-white/70">해몽은 나만 볼 수 있어요. 팔지 말지는 결과를 보고 골라요.</p>
+      <p className="mt-2 text-center text-xs text-white/60">꿈을 적으면 구슬 {BEAD_REWARDS.dreamRecord}개 (하루 {BEAD_REWARDS.dreamRecordDailyLimit}번까지)</p>
     </div>
   );
 }

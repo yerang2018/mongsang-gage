@@ -13,9 +13,9 @@ export default function BuyerGets({ tags }: { tags: string[] }) {
   const people = groups.length
     ? [...new Set([0, 1, 2].flatMap(index => groups.map(group => group[index])))].slice(0, 4)
     : DEFAULT_FIT;
-  return <section className="rounded-2xl bg-moon/5 px-5 py-4">
+  return <section className="rounded-2xl bg-moon/5 p-4">
     <h2 className="font-title text-base">이 꿈을 사면 좋은 사람</h2>
-    <ul className="mt-3 divide-y divide-moon/10 text-sm text-white/85">
+    <ul className="mt-4 divide-y divide-moon/10 text-sm text-white/85">
       {people.map(person => <li key={person} className="py-2 first:pt-0 last:pb-0">{person}</li>)}
     </ul>
   </section>;

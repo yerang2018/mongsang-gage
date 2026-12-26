@@ -79,31 +79,31 @@ export default async function DreamResultPage({
         ← 꿈 서랍
       </Link>
 
-      {beads && <p className="mt-3 rounded-xl bg-moon/15 p-3 text-sm text-moon">꿈 기록 선물로 구슬 {beads}개를 받았어요 🔮</p>}
+      {beads && <p className="mt-4 rounded-xl bg-moon/15 p-4 text-sm text-moon">꿈 기록 선물로 구슬 {beads}개를 받았어요 🔮</p>}
 
       <GradeReveal sealed={!!isNew && !isBuyer} gradeName={grade?.name ?? "해몽 완료"} score={dream.luck_score} rare={!!grade && ["SSS", "SS", "S"].includes(grade.code)}>
       {/* 꿈 표지: 사진과 제목을 한 장의 작품처럼 (2026-12-20) → 등급·운 → 해몽 한 줄 → 자세한 해몽 */}
-      <div className="mt-3">
+      <div className="mt-4">
         <DreamCover id={dream.id} title={dream.title} photo={dream.photo} tags={dream.luck_tags} by={isBuyer ? `${partnerNickname}님이 꾼 꿈` : "내가 꾼 꿈"} size="hero" />
         <CoverCredit photo={dream.photo} />
       </div>
 
-      <section className="py-5 text-center">
+      <section className="my-6 text-center">
         <h1 className="sr-only">{dream.title}</h1>
         <p className="flex flex-wrap items-center justify-center gap-2 text-sm">
           <GradeBadge code={dream.grade} />
           <b>{dream.luck_score}점</b>
           <span className="text-white/60">{dream.luck_tags.join(", ")}</span>
         </p>
-        <p className="mt-3 font-title text-lg leading-relaxed break-keep">“{dream.headline}”</p>
+        <p className="mt-4 font-title text-lg leading-relaxed break-keep">“{dream.headline}”</p>
         <p className="mt-2 text-xs text-white/60">{isBuyer && trade ? `${formatKoreanDate(trade.created_at)}에 산 꿈` : formatKoreanDate(dream.created_at)}</p>
       </section>
 
       {/* 산 사람은 원문을 바로 봄 ("꿈 사기 전에는 미리보기만, 사면 원문"). 내가 적은 꿈은 접어 둠 */}
       {isBuyer && (
-        <section className="mb-4 rounded-2xl bg-moon/5 p-5">
+        <section className="mb-4 rounded-2xl bg-moon/5 p-4">
           <h2 className="font-title text-lg">꿈 이야기</h2>
-          <p className="mt-3 whitespace-pre-wrap text-base leading-relaxed">{dream.text}</p>
+          <p className="mt-4 whitespace-pre-wrap text-base leading-relaxed">{dream.text}</p>
         </section>
       )}
 
@@ -112,9 +112,9 @@ export default async function DreamResultPage({
       <ReadingSections dream={dream} gradeName={grade?.name} />
 
       {isSeller && (
-        <details className="mt-4 rounded-2xl bg-white/5 p-5 text-sm leading-relaxed">
+        <details className="mt-4 rounded-2xl bg-white/5 p-4 text-sm leading-relaxed">
           <summary className="flex min-h-11 cursor-pointer items-center font-cute text-white/70">내가 적은 꿈 보기</summary>
-          <p className="mt-3 whitespace-pre-wrap text-white/80">{dream.text}</p>
+          <p className="mt-4 whitespace-pre-wrap text-white/80">{dream.text}</p>
         </details>
       )}
 
@@ -158,7 +158,7 @@ function SellerSection({
 
   if (dream.sale_status === "sold") {
     return (
-      <div className="space-y-3">
+      <div className="space-y-4">
         <p className="rounded-2xl bg-moon/15 p-4 text-center text-sm text-moon">🎉 {buyerNickname || "친구"}님이 이 꿈을 샀어요!</p>
         {trades[0] && <CertificateLink tradeId={trades[0].id} />}
       </div>
@@ -166,7 +166,7 @@ function SellerSection({
   }
   if (!grade || grade.priceType === "none") return note("액땜몽은 나만 볼 수 있어요. 나쁜 기운은 여기서 털고 가요 🍃");
   if (dream.hidden_at) return note("신고가 들어와 운영자가 확인 중이에요. 확인이 끝날 때까지 장터에 보이지 않아요.");
-  const sold = trades.length > 0 && <p className="mb-3 rounded-2xl bg-moon/15 p-4 text-center text-sm text-moon">🎉 지금까지 {trades.length.toLocaleString()}명이 이 꿈을 샀어요</p>;
+  const sold = trades.length > 0 && <p className="mb-4 rounded-2xl bg-moon/15 p-4 text-center text-sm text-moon">🎉 지금까지 {trades.length.toLocaleString()}명이 이 꿈을 샀어요</p>;
   // 24시간 규칙은 없앰(0010): 언제든 팔 수 있음. 마감이 남아 있는 예전 꿈만 시간 표시
   if (dream.sale_status === "on_sale") {
     if (dream.sale_expires_at && new Date(dream.sale_expires_at).getTime() <= Date.now()) return note("판매가 종료된 꿈이에요.");

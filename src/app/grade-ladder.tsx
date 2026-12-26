@@ -9,13 +9,13 @@ export default function GradeLadder({ current }: { current: string }) {
   return (
     <details className="mt-4 rounded-2xl bg-white/5 px-4">
       <summary className="flex min-h-12 cursor-pointer items-center font-title text-base font-bold">몽상가게 등급표 보기</summary>
-      <ol className="space-y-1">
+      <ol className="space-y-2">
         {GRADES.map((g) => {
           const here = g.code === current;
           return (
             <li
               key={g.code}
-              className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm ${here ? "border border-moon/60 bg-moon/15" : "text-white/60"}`}
+              className={`flex items-center gap-4 rounded-xl px-4 py-2 text-sm ${here ? "border border-moon/60 bg-moon/15" : "text-white/60"}`}
             >
               <span className={`w-14 shrink-0 font-cute ${here ? "text-lg text-moon" : ""}`}>{g.name}</span>
               {here ? (
@@ -29,7 +29,7 @@ export default function GradeLadder({ current }: { current: string }) {
           );
         })}
       </ol>
-      <div className="mt-1 flex justify-end">
+      <div className="mt-2 flex justify-end">
         <Link href="/grades" className="inline-flex min-h-11 shrink-0 items-center text-xs text-white/70 underline underline-offset-4">
           자세히
         </Link>

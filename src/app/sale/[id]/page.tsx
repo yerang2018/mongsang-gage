@@ -122,7 +122,7 @@ export default async function SaleCardPage({ params, searchParams }: { params: P
     <div>
       {preview && <aside className="mb-4 rounded-xl border border-moon/30 bg-moon/10 p-4">
         <p className="font-cute text-moon">친구가 보는 구매 화면</p>
-        <p className="mt-1 text-xs leading-relaxed text-white/70">로그인하지 않은 친구가 판매 링크를 열었을 때의 화면이에요. 구매하면 친구에게 보내거나 직접 간직할 수 있어요.</p>
+        <p className="mt-2 text-xs leading-relaxed text-white/70">로그인하지 않은 친구가 판매 링크를 열었을 때의 화면이에요. 구매하면 친구에게 보내거나 직접 간직할 수 있어요.</p>
         <Link href={`/dreams/${id}`} className="mt-2 inline-flex min-h-11 items-center text-sm text-moon underline">미리보기 닫기</Link>
       </aside>}
       <div className="flex items-center justify-between">
@@ -133,12 +133,12 @@ export default async function SaleCardPage({ params, searchParams }: { params: P
       </div>
 
       {/* 꿈 표지: 사진과 제목을 한 장의 작품처럼 (2026-12-20) */}
-      <div className="mt-3">
+      <div className="mt-4">
         <DreamCover id={card.dream_id} title={card.title} photo={card.photo} tags={card.luck_tags} by={isSeller ? "내가 꾼 꿈" : `${card.seller_nickname}님이 꾼 꿈`} size="hero" />
         <CoverCredit photo={card.photo} />
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-sm">
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-sm">
         <StateBadge status={status} />
         <GradeBadge code={card.grade} />
         {card.luck_score != null && <b>{card.luck_score}점</b>}
@@ -148,15 +148,15 @@ export default async function SaleCardPage({ params, searchParams }: { params: P
       {admin && adminDream && (
         <details className="mt-4 rounded-xl border border-moon/20 bg-moon/5 p-4 text-sm">
           <summary className="cursor-pointer font-medium text-moon">관리자 전용 · 꿈 원문 보기</summary>
-          <p className="mt-3 whitespace-pre-wrap leading-relaxed">{adminDream.text}</p>
+          <p className="mt-4 whitespace-pre-wrap leading-relaxed">{adminDream.text}</p>
         </details>
       )}
-      <section className="py-5 text-center">
+      <section className="mt-4 text-center">
         <h1 className="sr-only">{card.title}</h1>
         <p className="text-sm text-white/60">{headline}{salesCount ? ` · 지금까지 ${salesCount.toLocaleString()}명이 샀어요` : ""}</p>
-        <p className="mt-3 font-title text-lg leading-relaxed break-keep">“{card.headline}”</p>
+        <p className="mt-4 font-title text-lg leading-relaxed break-keep">“{card.headline}”</p>
         {textPreview && (
-          <div className="mt-5 rounded-xl bg-moon/5 p-4 text-left">
+          <div className="mt-6 rounded-xl bg-moon/5 p-4 text-left">
             <p className="text-xs text-white/65">꿈 이야기 미리보기</p>
             <p className="mt-2 text-base leading-relaxed break-keep">{textPreview}</p>
             {status === "on_sale" && !isSeller && <p className="mt-2 text-xs text-white/65">사면 뒷이야기와 자세한 해몽이 모두 열려요.</p>}
@@ -165,10 +165,10 @@ export default async function SaleCardPage({ params, searchParams }: { params: P
         {!(status === "on_sale" && !isSeller) && (
           <p className={`mt-4 text-lg font-bold ${status === "on_sale" ? "" : "text-white/50 line-through decoration-1"}`}>{priceLabel}</p>
         )}
-        {status === "on_sale" && card.sale_expires_at && <Countdown until={card.sale_expires_at} className="mt-1 block text-xs text-white/60" />}
+        {status === "on_sale" && card.sale_expires_at && <Countdown until={card.sale_expires_at} className="mt-2 block text-xs text-white/60" />}
       </section>
 
-      <div className="mt-5">
+      <div className="mt-6">
         {isBuyer && tradeId ? (
           <div className="space-y-2">
             <Link href={`/dreams/${card.dream_id}`} className="block w-full rounded-2xl bg-moon py-4 text-center font-cute text-lg text-night active:scale-[0.98]">
@@ -180,7 +180,7 @@ export default async function SaleCardPage({ params, searchParams }: { params: P
           </div>
         ) : status === "on_sale" ? (
           isSeller ? (
-            <div className="space-y-3 rounded-2xl border border-moon/40 bg-moon/10 p-5">
+            <div className="space-y-4 rounded-2xl border border-moon/40 bg-moon/10 p-4">
               <p className="font-cute text-lg text-moon">공유하기</p>
               <p className="text-sm break-keep text-white/70">꿈이 필요한 친구에게 링크를 보내 보세요.</p>
               <ShareButtons target="sale" id={card.dream_id} path={`/sale/${card.dream_id}`} title="몽상가게 · 꿈 팔아요" text={shareText} label="공유하기" />
@@ -190,7 +190,7 @@ export default async function SaleCardPage({ params, searchParams }: { params: P
             </div>
           ) : (
             <div>
-              {preview ? <div className="rounded-2xl bg-white/5 p-4"><p className="mb-3 text-sm">{priceLabel}</p><button type="button" disabled className="min-h-12 w-full rounded-xl bg-moon font-cute text-night">닉네임만 정하고 꿈 사기</button><p className="mt-2 text-center text-xs text-white/60">미리보기에서는 구매할 수 없어요</p></div> : <BuyForm bar dreamId={card.dream_id} priceType={card.price_type} price={card.price} viewer={viewer} />}
+              {preview ? <div className="rounded-2xl bg-white/5 p-4"><p className="mb-4 text-sm">{priceLabel}</p><button type="button" disabled className="min-h-12 w-full rounded-xl bg-moon font-cute text-night">닉네임만 정하고 꿈 사기</button><p className="mt-2 text-center text-xs text-white/60">미리보기에서는 구매할 수 없어요</p></div> : <BuyForm bar dreamId={card.dream_id} priceType={card.price_type} price={card.price} viewer={viewer} />}
 
             </div>
           )
@@ -214,7 +214,7 @@ export default async function SaleCardPage({ params, searchParams }: { params: P
       </div>
 
       {!isBuyer && (
-        <div className="mt-5">
+        <div className="mt-6">
           <BuyerGets tags={card.luck_tags} />
         </div>
       )}

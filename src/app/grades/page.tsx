@@ -16,7 +16,7 @@ export default function GradesPage() {
         해몽가가 꿈을 100점 만점으로 매기고, 점수에 따라 여섯 등급으로 나눠요. 등급이 높을수록 귀한 꿈이고 꿈값도 비싸요.
       </p>
 
-      <ol className="mt-5 divide-y divide-white/10">
+      <ol className="mt-6 divide-y divide-white/10">
         {GRADES.map((g, i) => {
           const max = i === 0 ? 100 : GRADES[i - 1].minScore - 1;
           return (
@@ -32,7 +32,7 @@ export default function GradesPage() {
                 <p className="mt-0.5 text-xs text-white/60">
                   {g.minScore}~{max}점
                 </p>
-                <p className="mt-1.5 text-sm break-keep">{g.blurb}</p>
+                <p className="mt-2 text-sm break-keep">{g.blurb}</p>
               </div>
             </li>
           );

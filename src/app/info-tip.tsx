@@ -50,7 +50,7 @@ export default function InfoTip({ label, children }: { label: string; children: 
       {open && (
         <span
           role="tooltip"
-          className="kk-fade-up absolute left-0 top-full z-40 mt-1 block w-[min(18rem,calc(100vw-2.5rem))] rounded-2xl bg-night p-4 text-left font-sans text-xs leading-relaxed break-keep text-white/80 shadow-2xl ring-1 ring-moon/30"
+          className="kk-fade-up absolute left-0 top-full z-40 mt-2 block w-[min(18rem,calc(100vw-2.5rem))] rounded-2xl bg-night p-4 text-left font-sans text-xs leading-relaxed break-keep text-white/80 shadow-2xl ring-1 ring-moon/30"
         >
           {children}
         </span>

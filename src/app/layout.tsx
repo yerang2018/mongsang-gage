@@ -41,9 +41,9 @@ export default function RootLayout({
   return (
     <html lang="ko" className={`${suit.variable} ${gowunBatang.variable} ${songMyung.variable}`}>
       <body className="antialiased">
-        <main className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-6 pt-8">
+        <main className="mx-auto flex min-h-dvh max-w-md flex-col px-4 pb-6 pt-6">
           <div className="flex-1">{children}</div>
-          <p className="mt-10 flex items-center justify-center gap-1.5 text-xs text-white/60"><MoonMark size={14} />꿈의 기운을 잇는 곳</p>
+          <p className="mt-6 flex items-center justify-center gap-2 text-xs text-white/60"><MoonMark size={14} />꿈의 기운을 잇는 곳</p>
           <Tracker />
         </main>
       </body>

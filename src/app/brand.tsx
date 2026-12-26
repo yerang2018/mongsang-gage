@@ -3,7 +3,7 @@ import MoonMark from "@/app/moon-mark";
 
 // 화면 맨 위 로고 "초승달 몽상가게" + 옆의 사용방법 링크
 export default function Brand({ href = "/" }: { href?: string | null }) {
-  const logo = <span className="inline-flex items-center gap-1.5 font-brand text-lg text-moon"><MoonMark size={20} />몽상가게</span>;
+  const logo = <span className="inline-flex items-center gap-2 font-brand text-lg text-moon"><MoonMark size={20} />몽상가게</span>;
   return (
     <div className="relative flex items-center">
       {href ? (

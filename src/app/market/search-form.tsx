@@ -17,10 +17,10 @@ export default function MarketSearchForm({ query, sort, grade }: { query: string
         />
         {sort === "grade" && <input type="hidden" name="sort" value="grade" />}
         {grade && <input type="hidden" name="grade" value={grade} />}
-        <button type="submit" className="min-h-12 shrink-0 rounded-xl bg-moon px-5 font-cute text-night">찾기</button>
+        <button type="submit" className="min-h-12 shrink-0 rounded-xl bg-moon px-6 font-cute text-night">찾기</button>
       </div>
       {query && (
-        <p className="mt-1 flex items-center justify-between gap-3 text-sm text-white/75">
+        <p className="mt-2 flex items-center justify-between gap-4 text-sm text-white/75">
           <span className="min-w-0 truncate">“{query}” 검색 결과</span>
           <Link href={marketHref({ sort, grade })} className="inline-flex min-h-11 shrink-0 items-center text-moon underline underline-offset-4">지우기</Link>
         </p>

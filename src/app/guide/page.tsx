@@ -18,12 +18,12 @@ export default async function GuidePage() {
   return (
     <div>
       <Brand />
-      <h1 className="mt-5 font-title text-2xl font-bold">사용방법</h1>
+      <h1 className="mt-6 font-title text-2xl font-bold">사용방법</h1>
       <p className="mt-2 text-base leading-relaxed break-keep text-white/75">몽상가게는 꿈을 해몽받고, 좋은 꿈을 사고파는 곳이에요.</p>
 
       <div className="mt-6">
         <DreamCover id="guide-example" title={EXAMPLE_DREAM.title} tags={EXAMPLE_DREAM.luck_tags} by={`${EXAMPLE_SELLER}님이 꾼 꿈 (예시)`} size="hero" />
-        <p className="mt-3 text-center text-sm text-white/70">꿈 하나가 이런 작품이 돼요</p>
+        <p className="mt-4 text-center text-sm text-white/70">꿈 하나가 이런 작품이 돼요</p>
       </div>
 
       <Steps
@@ -47,9 +47,9 @@ export default async function GuidePage() {
         action="장터 구경하기"
       />
 
-      <section className="mt-10" aria-labelledby="faq">
+      <section className="mt-6" aria-labelledby="faq">
         <h2 id="faq" className="font-title text-xl">자주 묻는 질문</h2>
-        <div className="mt-3 divide-y divide-white/10 border-y border-white/10">
+        <div className="mt-4 divide-y divide-white/10 border-y border-white/10">
           <Faq q="구슬이 뭐예요?">
             꿈을 살 때 쓰는 몽상가게 돈이에요. 처음 시작하면 {BEAD_REWARDS.signupAnonymous}개를 받고, 꿈을 적으면 {BEAD_REWARDS.dreamRecord}개씩 하루 {BEAD_REWARDS.dreamRecordDailyLimit}번까지 받아요. 부족하면 충전할 수 있고, 현금으로 바꿀 수는 없어요.
           </Faq>
@@ -73,9 +73,9 @@ export default async function GuidePage() {
 
 function Steps({ title, steps, href, action }: { title: string; steps: [string, string][]; href: string; action: string }) {
   return (
-    <section className="mt-10">
+    <section className="mt-6">
       <h2 className="font-title text-xl">{title}</h2>
-      <ol className="mt-4 space-y-5">
+      <ol className="mt-4 space-y-6">
         {steps.map(([name, text], i) => (
           <li key={name} className="flex gap-4">
             <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-moon/10 font-title text-lg text-moon">{i + 1}</span>
@@ -86,7 +86,7 @@ function Steps({ title, steps, href, action }: { title: string; steps: [string, 
           </li>
         ))}
       </ol>
-      <Link href={href} className="mt-5 flex min-h-12 items-center justify-center rounded-xl bg-moon font-cute text-night">
+      <Link href={href} className="mt-6 flex min-h-12 items-center justify-center rounded-xl bg-moon font-cute text-night">
         {action}
       </Link>
     </section>

@@ -6,7 +6,7 @@ import { SUNEUNG_OPEN_AT } from "@/lib/gift";
 export default function OccasionBanner() {
   const dday = suneungDday();
   return (
-    <Link href="/market" className="mt-4 flex min-h-14 items-center justify-between gap-3 rounded-2xl bg-moon/10 px-4 py-2.5 active:scale-[0.98]">
+    <Link href="/market" className="mt-4 flex min-h-14 items-center justify-between gap-4 rounded-2xl bg-moon/10 px-4 py-2 active:scale-[0.98]">
       <span className="min-w-0">
         <span className="block text-sm font-bold break-keep text-moon">중요한 날 앞둔 사람에게 좋은 꿈 한 장 🌙</span>
         <span className="block text-xs text-white/60">

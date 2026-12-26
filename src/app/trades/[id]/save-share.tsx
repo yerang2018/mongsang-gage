@@ -30,7 +30,7 @@ export default function SaveShare({ imageUrl, title, tradeId }: { imageUrl: stri
   }
 
   return (
-    <div className="mt-5 grid grid-cols-2 gap-2">
+    <div className="mt-6 grid grid-cols-2 gap-2">
       <a href={downloadUrl} className="rounded-xl bg-white/10 py-4 text-center font-cute text-base active:scale-[0.98]">
         이미지 저장
       </a>

@@ -28,25 +28,25 @@ export default function GradeReveal({
           setPhase("stamping");
           setTimeout(() => setPhase("opened"), 2000);
         }}
-        className="mt-6 flex w-full flex-col items-center rounded-xl border border-moon/15 bg-night px-6 py-12 active:scale-[0.99]"
+        className="mt-6 flex w-full flex-col items-center rounded-xl border border-moon/15 min-h-80 justify-center bg-night p-6 active:scale-[0.99]"
       >
-        <span className="mb-5 text-xs tracking-[0.3em] text-moon/70">꿈 해몽</span>
+        <span className="mb-6 text-xs tracking-[0.3em] text-moon/70">꿈 해몽</span>
         <MoonEnvelope />
-        <span className="mt-5 font-title text-xl font-bold">꿈 해몽 봉투가 도착했어요</span>
+        <span className="mt-6 font-title text-xl font-bold">꿈 해몽 봉투가 도착했어요</span>
         <span className="mt-2 text-sm text-white/60">봉투를 열어보세요</span>
-        <span className="mt-6 rounded-md bg-moon px-6 py-2.5 font-cute text-night">봉투 열기</span>
+        <span className="mt-6 rounded-md bg-moon px-6 py-2 font-cute text-night">봉투 열기</span>
       </button>
     );
   }
 
   if (phase === "stamping") {
     return (
-      <div className="relative mt-6 flex flex-col items-center rounded-xl border border-moon/15 bg-night px-6 py-16" role="status" aria-live="polite">
+      <div className="relative mt-6 flex flex-col items-center rounded-xl border border-moon/15 min-h-80 justify-center bg-night p-6" role="status" aria-live="polite">
         <p className="text-xs tracking-[0.2em] text-white/60">오늘 꿈의 등급</p>
-        <span className="kk-fade-up mt-6 border px-7 py-5 font-title text-4xl" style={{ borderColor: rare ? "var(--color-moon)" : "#d6cfdf", color: "var(--color-moon)" }}>
+        <span className="kk-fade-up mt-6 border px-6 py-4 font-title text-4xl" style={{ borderColor: rare ? "var(--color-moon)" : "#d6cfdf", color: "var(--color-moon)" }}>
           {gradeName}
         </span>
-        <p className="kk-fade-up mt-5 text-sm text-moon">{score}점</p>
+        <p className="kk-fade-up mt-6 text-sm text-moon">{score}점</p>
       </div>
     );
   }

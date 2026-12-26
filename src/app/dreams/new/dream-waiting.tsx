@@ -60,12 +60,12 @@ export default function DreamWaiting({ live }: { live: LiveReading }) {
         <p className="mt-4 font-title text-lg text-moon">
           꿈에 남은 징조를 읽는 중
         </p>
-        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/10">
+        <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-white/10">
           <div className="h-full rounded-full bg-moon transition-[width] duration-500" style={{ width: `${progress}%` }} />
         </div>
       </div>
 
-      <ul className="mt-4 space-y-1.5 text-sm">
+      <ul className="mt-4 space-y-2 text-sm">
         {steps.map((s, i) => (
           <li key={s.label} className={s.done ? "text-white/80" : i === current ? "text-moon" : "text-white/30"}>
             {s.done ? "✓" : i === current ? "✧" : "·"} {s.label}
@@ -76,10 +76,10 @@ export default function DreamWaiting({ live }: { live: LiveReading }) {
 
       {live.scoring && <p className="kk-fade-up mt-4 text-center text-sm text-white/60">거의 다 됐어요! 결과는 봉투에 넣어 드릴게요</p>}
 
-      <section key={fact} className="kk-fade-up mt-6 rounded-2xl border border-white/10 bg-white/5 p-5">
+      <section key={fact} className="kk-fade-up mt-6 rounded-2xl border border-white/10 bg-white/5 p-4">
         <p className="text-xs text-white/60">꿈 상징 사전</p>
         <p className="mt-2 font-title text-lg text-moon">{FACTS[fact][0]}</p>
-        <p className="mt-1 text-sm leading-relaxed text-white/80">{FACTS[fact][1]}</p>
+        <p className="mt-2 text-sm leading-relaxed text-white/80">{FACTS[fact][1]}</p>
       </section>
     </div>
   );
