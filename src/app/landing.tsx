@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { BEAD_REWARDS } from "@/lib/grades";
+import { appleIdToken, isIosApp } from "@/lib/native-app";
 import { NEXT_COOKIE, safeNextPath } from "@/lib/next-path";
 import { createClient } from "@/lib/supabase/client";
 import { track } from "@/lib/track-client";
@@ -38,6 +39,33 @@ function LandingBody({ mode, guest }: { mode: "login" | "nickname"; guest: boole
   }, [mode]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(params.get("error") ? "카카오 로그인을 완료하지 못했어요. 다시 시도해 주세요." : "");
+
+  // 아이폰 앱에서만 "Apple로 시작하기"를 보여 줘요 (애플 심사 규칙: 다른 간편 로그인이 있으면 Apple 로그인도 있어야 함)
+  const [iosApp, setIosApp] = useState(false);
+  useEffect(() => setIosApp(isIosApp()), []);
+
+  async function appleLogin() {
+    setSaving(true);
+    setError("");
+    const apple = await appleIdToken();
+    if (!apple) {
+      setSaving(false); // 창을 닫은 경우: 오류로 보지 않고 그대로 둠
+      return;
+    }
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    const credentials = { provider: "apple" as const, token: apple.token, nonce: apple.nonce };
+    // 게스트로 쓰던 사람은 기록이 이어지게 지금 계정에 Apple을 연결하고, 이미 다른 계정에 연결된 Apple이면 그 계정으로 로그인
+    let { error } = user?.is_anonymous ? await supabase.auth.linkIdentity(credentials) : await supabase.auth.signInWithIdToken(credentials);
+    if (error && user?.is_anonymous) ({ error } = await supabase.auth.signInWithIdToken(credentials));
+    if (error) {
+      setError("Apple 로그인을 완료하지 못했어요. 잠시 후 다시 시도해 주세요.");
+      setSaving(false);
+      return;
+    }
+    router.refresh(); // 닉네임이 없으면 같은 화면에서 닉네임 입력으로, 있으면 홈으로 바뀜
+    setSaving(false);
+  }
 
   async function kakaoLogin() {
     setSaving(true);
@@ -137,11 +165,24 @@ function LandingBody({ mode, guest }: { mode: "login" | "nickname"; guest: boole
                 </li>
               ))}
             </ol>
+            {iosApp && (
+              <button
+                type="button"
+                onClick={appleLogin}
+                disabled={saving}
+                className="mt-6 flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-black px-6 py-4 text-base font-medium text-[#ffffff] transition-opacity active:opacity-80 disabled:opacity-40"
+              >
+                <svg width="18" height="18" viewBox="0 0 814 1000" fill="currentColor" aria-hidden="true">
+                  <path d="M788 341c-6 5-108 62-108 191 0 149 131 201 135 203-1 3-21 72-70 143-43 62-88 124-157 124s-87-40-166-40c-77 0-105 41-168 41s-107-57-158-128C37 791 0 660 0 536c0-200 130-306 258-306 68 0 125 45 167 45 41 0 104-47 182-47 29 0 135 3 205 103l-24 10zM546 155c32-38 55-91 55-144 0-7-1-15-2-21-52 2-115 35-152 78-30 34-57 87-57 141 0 8 1 16 2 19 3 1 9 1 14 1 47 0 106-31 140-74z" />
+                </svg>
+                Apple로 시작하기
+              </button>
+            )}
             <button
               type="button"
               onClick={kakaoLogin}
               disabled={saving}
-              className="mt-6 min-h-14 w-full rounded-xl bg-[#FEE500] px-6 py-4 text-base font-medium text-[#191919] transition-opacity hover:opacity-90 active:opacity-80 disabled:opacity-40"
+              className={`${iosApp ? "mt-4" : "mt-6"} min-h-14 w-full rounded-xl bg-[#FEE500] px-6 py-4 text-base font-medium text-[#191919] transition-opacity hover:opacity-90 active:opacity-80 disabled:opacity-40`}
             >
               {saving ? "연결하는 중…" : "카카오로 시작하기"}
             </button>
