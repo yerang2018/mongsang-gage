@@ -1,0 +1,77 @@
+# 아이폰 앱을 GitHub의 맥에서 빌드해요 (예랑님 맥북 저장 공간을 쓰지 않으려고, 2026-12-29).
+# - 앱 관련 파일이 바뀌면: 빌드가 되는지만 확인 (서명 없이)
+# - Actions 화면에서 직접 실행하고 "TestFlight로 올리기"를 켜면: 서명해서 App Store Connect로 올림
+#   필요한 비밀 값(저장소 Settings → Secrets): ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8, APPLE_TEAM_ID
+name: iOS 앱 빌드
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: "TestFlight로 올리기"
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: ["ios/**", "capacitor.config.ts", "app-shell/**", ".github/workflows/ios.yml"]
+  pull_request:
+    paths: ["ios/**", "capacitor.config.ts", "app-shell/**", ".github/workflows/ios.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: 앱 껍데기에 최신 설정 넣기
+        run: npx cap sync ios
+      - name: Xcode 버전
+        run: xcodebuild -version
+
+      - name: 빌드 확인 (서명 없이)
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.upload) }}
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build | tail -40
+
+      - name: 서명해서 App Store Connect로 올리기
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.upload }}
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID; do
+            if [ -z "${!name}" ]; then echo "::error::비밀 값 $name 이 없어요. 저장소 Settings → Secrets and variables → Actions에 넣어 주세요."; exit 1; fi
+          done
+          KEY="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          printf '%s' "$ASC_KEY_P8" > "$KEY"
+          trap 'rm -f "$KEY"' EXIT
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          # 빌드 번호는 올릴 때마다 커져야 해서 실행 번호를 써요
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            "${AUTH[@]}" archive | tail -40
+          /usr/libexec/PlistBuddy -c "Add :method string app-store-connect" -c "Add :destination string upload" \
+            -c "Add :teamID string $APPLE_TEAM_ID" -c "Add :signingStyle string automatic" "$RUNNER_TEMP/export.plist"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/export" \
+            "${AUTH[@]}" | tail -40
