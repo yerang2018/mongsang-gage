@@ -54,6 +54,14 @@
 - 힘든 꿈(`safety_flag`)은 저장하지 않고 위로의 말만 보여 준다(`src/app/safety-notice.tsx`).
 - 공개되는 닉네임은 첫 글자만 남긴다(`mask_nickname`).
 
+### 아이폰 앱 (2026-12-29 시작, 아직 앱스토어 제출 전)
+- Capacitor 9 껍데기(`ios/`, `capacitor.config.ts`)가 운영 사이트를 그대로 띄운다. 화면 수정은 사이트 배포만으로 앱에 반영되고, 아이콘·권한·플러그인을 바꿀 때만 앱을 다시 빌드한다. 번들 ID `com.mongsanggage.app`, 아이폰 전용, 세로 고정.
+- **맥북에서 빌드하지 않는다**(저장 공간 6GB뿐). `.github/workflows/ios.yml`이 GitHub의 맥에서 빌드한다. `ios/`·`capacitor.config.ts`가 바뀌면 서명 없이 빌드만 확인하고, Actions에서 직접 실행하며 "TestFlight로 올리기"를 켜면 서명해서 App Store Connect로 올린다. 비밀 값 이름: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`, `APPLE_TEAM_ID`(예랑님이 넣음).
+- Capacitor CLI는 Node 24가 필요한데 맥북은 22다. 맥북에서는 `npx -y node@24 node_modules/@capacitor/cli/bin/capacitor sync ios`처럼 실행한다. 플러그인을 추가하면 sync로 `ios/App/CapApp-SPM/Package.swift`를 갱신해 함께 커밋한다.
+- 앱 안에서만 쓰는 기능은 `src/lib/native-app.ts`의 `isIosApp()`으로 가른다. Apple 로그인은 앱에서만 보이고(`landing.tsx`), 아이폰 창에서 받은 토큰으로 `signInWithIdToken`(게스트는 `linkIdentity`). Supabase Apple 설정: Client IDs에 번들 ID, 이메일 없는 사용자 허용. 비밀 키는 넣지 않았다(웹 Apple 로그인은 없음).
+- 아이콘과 시작 화면은 `scripts/make-app-icon.tsx`로 만든다. 아이콘은 투명 채널이 없어야 한다.
+- 남은 일: 계정 삭제, 애플 인앱결제(앱에서는 카카오페이 충전을 숨겨야 함), 앱스토어 등록 정보.
+
 ### 지금 안 쓰는 것
 - 꿈 구하기는 없앰(`/requests/*`는 장터로 보냄). DB 표와 함수(0008)는 남아 있음.
 - 선물 만들기 화면은 연결돼 있지 않음. 예전에 만든 선물 링크 `/g/[token]`은 계속 열린다.
