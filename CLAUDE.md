@@ -60,7 +60,8 @@
 - Capacitor CLI는 Node 24가 필요한데 맥북은 22다. 맥북에서는 `npx -y node@24 node_modules/@capacitor/cli/bin/capacitor sync ios`처럼 실행한다. 플러그인을 추가하면 sync로 `ios/App/CapApp-SPM/Package.swift`를 갱신해 함께 커밋한다.
 - 앱 안에서만 쓰는 기능은 `src/lib/native-app.ts`의 `isIosApp()`으로 가른다. Apple 로그인은 앱에서만 보이고(`landing.tsx`), 아이폰 창에서 받은 토큰으로 `signInWithIdToken`(게스트는 `linkIdentity`). Supabase Apple 설정: Client IDs에 번들 ID, 이메일 없는 사용자 허용. 비밀 키는 넣지 않았다(웹 Apple 로그인은 없음).
 - 아이콘과 시작 화면은 `scripts/make-app-icon.tsx`로 만든다. 아이콘은 투명 채널이 없어야 한다.
-- 남은 일: 계정 삭제, 애플 인앱결제(앱에서는 카카오페이 충전을 숨겨야 함), 앱스토어 등록 정보.
+- **결제 없는 무료 앱으로 먼저 낸다**(2026-12-29 예랑님 결정. 사업자 등록을 예비창업 자격 때문에 미루는 중이라 인앱결제는 등록 뒤에). 앱이 보내는 표시 `MongsangApp`(capacitor.config.ts `appendUserAgent`)을 서버가 `src/lib/app-request.ts`의 `isAppRequest()`로 알아보고, 앱에서는 충전 버튼·충전 화면·충전 주문을 막는다. 앱 화면에 "웹에서 충전하세요" 같은 안내를 넣지 말 것(애플 심사 거절 사유).
+- 남은 일: 계정 삭제 운영 반영(PR 11, DB 0023 실행 허락 필요), 앱스토어 등록 정보, 사업자 등록 뒤 인앱결제.
 
 ### 지금 안 쓰는 것
 - 꿈 구하기는 없앰(`/requests/*`는 장터로 보냄). DB 표와 함수(0008)는 남아 있음.

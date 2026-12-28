@@ -11,6 +11,7 @@ import { GradeBadge } from "@/app/market/listing-card";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { getAdmin } from "@/lib/admin-auth";
+import { isAppRequest } from "@/lib/app-request";
 import { createAdminClient, isAdminConfigured } from "@/lib/supabase/admin";
 import { previewOf } from "@/lib/dream-preview";
 import { getSalesCount } from "@/lib/sell-to-many";
@@ -56,6 +57,7 @@ export default async function SaleCardPage({ params, searchParams }: { params: P
   if (!isSupabaseConfigured || !/^[0-9a-f-]{36}$/i.test(id)) notFound();
 
   const supabase = await createClient();
+  const inApp = await isAppRequest();
   const { data: card } = await supabase.rpc("get_sale_card", { p_dream: id }).maybeSingle<SaleCard>();
   if (!card) notFound();
   const context = await searchParams;
@@ -190,7 +192,7 @@ export default async function SaleCardPage({ params, searchParams }: { params: P
             </div>
           ) : (
             <div>
-              {preview ? <div className="rounded-2xl bg-white/5 p-4"><p className="mb-4 text-sm">{priceLabel}</p><button type="button" disabled className="min-h-12 w-full rounded-xl bg-moon font-cute text-night">닉네임만 정하고 꿈 사기</button><p className="mt-2 text-center text-xs text-white/60">미리보기에서는 구매할 수 없어요</p></div> : <BuyForm bar dreamId={card.dream_id} priceType={card.price_type} price={card.price} viewer={viewer} />}
+              {preview ? <div className="rounded-2xl bg-white/5 p-4"><p className="mb-4 text-sm">{priceLabel}</p><button type="button" disabled className="min-h-12 w-full rounded-xl bg-moon font-cute text-night">닉네임만 정하고 꿈 사기</button><p className="mt-2 text-center text-xs text-white/60">미리보기에서는 구매할 수 없어요</p></div> : <BuyForm bar dreamId={card.dream_id} priceType={card.price_type} price={card.price} viewer={viewer} inApp={inApp} />}
 
             </div>
           )
