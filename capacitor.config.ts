@@ -1,0 +1,21 @@
+import type { CapacitorConfig } from "@capacitor/cli";
+
+// 아이폰 앱 껍데기 설정 (2026-12-29 예랑님 "앱으로 출시해보자").
+// 앱은 운영 사이트를 그대로 띄워요. 화면을 고치면 사이트 배포만으로 앱에도 반영되고,
+// 앱 자체(아이콘, 이름, Apple 로그인, 인앱결제 같은 기기 기능)를 고칠 때만 앱을 다시 빌드해요.
+const config: CapacitorConfig = {
+  appId: "com.mongsanggage.app",
+  appName: "몽상가게",
+  webDir: "app-shell",
+  server: {
+    url: "https://mongsang-gage.vercel.app",
+    // 앱 안에서 열어도 되는 주소: 우리 사이트, 로그인(Supabase, 카카오). 그 밖의 링크는 사파리로 열려요
+    allowNavigation: ["mongsang-gage.vercel.app", "*.supabase.co", "*.kakao.com", "*.kakaocdn.net"],
+  },
+  ios: {
+    contentInset: "never",
+    backgroundColor: "#ffffff",
+  },
+};
+
+export default config;
