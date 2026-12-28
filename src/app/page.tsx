@@ -140,6 +140,15 @@ export default async function Home() {
       {kept.length > 0 && <DreamList title="소장 중인 꿈" dreams={kept} empty="" />}
       {(myDreams ?? []).length === 0 && <p className="mt-6 text-center text-sm text-white/60">아직 적은 꿈이 없어요. 어젯밤 꿈부터 적어 보세요.</p>}
 
+      {/* 아이폰 앱에서만: 차단 목록 (애플 심사용 신고·차단, 2026-12-29) */}
+      {inApp && (
+        <p className="mt-6 text-center">
+          <Link href="/account/blocks" className="inline-flex min-h-11 items-center text-xs text-white/60 underline underline-offset-4">
+            차단 목록
+          </Link>
+        </p>
+      )}
+
       <TabBar />
     </div>
   );

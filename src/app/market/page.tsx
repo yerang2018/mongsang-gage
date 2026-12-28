@@ -11,6 +11,7 @@ import MarketSearchForm from "./search-form";
 import GradeSelect from "./grade-select";
 import { analyzeMarketQuery, marketHref, resolveMarketGrade, resolveMarketSort, searchMarketListings, sortMarketListings } from "@/lib/market-search";
 import { GRADES } from "@/lib/grades";
+import { hideBlocked } from "@/lib/blocks";
 import { getBestsellers, type Bestseller } from "@/lib/sell-to-many";
 
 export const dynamic = "force-dynamic";
@@ -34,20 +35,22 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
   const supabase = await createClient();
   const searchTags = search.tags.length ? search.tags : [null];
   const browsing = !query && !grade;
-  const [listingResults, recentRes, bestsellers, { data: auth }] = await Promise.all([
+  const [listingResults, recentRes, rawBestsellers, { data: auth }] = await Promise.all([
     Promise.all(searchTags.map((searchTag) => supabase.rpc("market_listings", { p_tag: searchTag, p_sort: sort }))),
     supabase.rpc("market_recent_sales"),
     browsing ? getBestsellers(supabase) : null,
     supabase.auth.getUser(),
   ]);
   const listingError = listingResults.some((result) => result.error);
-  const pool = [...new Map(listingResults.flatMap((result) => (result.data ?? []) as Listing[]).map((dream) => [dream.dream_id, dream])).values()];
+  const rawPool = [...new Map(listingResults.flatMap((result) => (result.data ?? []) as Listing[]).map((dream) => [dream.dream_id, dream])).values()];
+  // 내가 차단한 판매자의 꿈은 목록·방금 팔린 꿈·베스트셀러에서 뺌 (DB 0024 전에는 그대로)
+  const [pool, recent, shownBestsellers] = await hideBlocked(supabase, rawPool, (recentRes.data ?? []) as RecentSale[], rawBestsellers ?? []);
+  const bestsellers = rawBestsellers ? shownBestsellers : null; // null = 베스트셀러 칸을 안 보여 줌 (검색 중이거나 DB 0022 전)
   const allListings = sortMarketListings(searchMarketListings(pool, query), sort);
   const listings = grade ? allListings.filter((d) => d.grade === grade) : allListings;
   const gradeName = GRADES.find((g) => g.code === grade)?.name;
   const visibleListings = sp.all === "1" ? listings : listings.slice(0, 5);
   const here = marketHref({ sort, query, grade });
-  const recent = (recentRes.data ?? []) as RecentSale[];
   const me = auth.user?.id;
   const writeHref = me ? "/dreams/new" : "/";
 
