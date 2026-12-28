@@ -7,8 +7,8 @@ import { createClient } from "@/lib/supabase/client";
 
 export type Viewer = { kind: "guest" } | { kind: "seller" } | { kind: "no_nickname" } | { kind: "member"; balance: number };
 
-export default function BuyForm({ dreamId, priceType, price, viewer, responseId, bar = false }: {
-  dreamId: string; priceType: "beads" | "cheer"; price: number; viewer: Viewer; responseId?: string; bar?: boolean;
+export default function BuyForm({ dreamId, priceType, price, viewer, responseId, bar = false, inApp = false }: {
+  dreamId: string; priceType: "beads" | "cheer"; price: number; viewer: Viewer; responseId?: string; bar?: boolean; inApp?: boolean; // inApp: 아이폰 앱에서는 충전 대신 꿈 적기로 안내
 }) {
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
@@ -50,7 +50,7 @@ export default function BuyForm({ dreamId, priceType, price, viewer, responseId,
       </div> : <div className="flex items-center justify-between gap-4">
         <div><p className="font-medium">{price.toLocaleString()}구슬</p>{balance !== null && <p className="text-xs text-white/60">{short ? `${(price - balance).toLocaleString()}개가 모자라요` : `내 구슬 ${balance.toLocaleString()}개`}</p>}</div>
         {viewer.kind !== "member" ? <Link href={`/?next=${encodeURIComponent(here)}`} className={button}>닉네임 정하고 사기</Link>
-          : short ? <Link href={`/beads?next=${encodeURIComponent(here)}`} className={button}>구슬 충전하기</Link>
+          : short ? (inApp ? <Link href="/dreams/new" className={button}>꿈 적고 구슬 받기</Link> : <Link href={`/beads?next=${encodeURIComponent(here)}`} className={button}>구슬 충전하기</Link>)
           : <button type="button" onClick={() => setConfirming(true)} className={button}>꿈 사기</button>}
       </div>}
       {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-600">{error}</p>}
