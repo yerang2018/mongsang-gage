@@ -4,6 +4,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { BEAD_REWARDS, gradeByCode } from "@/lib/grades";
 import InfoTip from "@/app/info-tip";
+import { isAppRequest } from "@/lib/app-request";
 import DreamCover from "@/app/dream-cover";
 import Landing from "@/app/landing";
 import TabBar from "@/app/tab-bar";
@@ -38,6 +39,7 @@ export default async function Home() {
   // 닉네임이 아직 없으면 첫 화면에서 이어서 닉네임을 받음 (게스트도 여기서 닉네임을 정함)
   if (!profile?.nickname) return <Landing mode="nickname" guest={user.is_anonymous} />;
 
+  const inApp = await isAppRequest();
   const [{ data: summary }, { data: myDreams }, { data: trades, error: tradeError }] = await Promise.all([
     supabase.rpc("my_summary").single<{ bead_balance: number }>(),
     supabase
@@ -97,7 +99,7 @@ export default async function Home() {
             <span className="block leading-7">
               꿈 구슬은 장터에서 꿈을 살 때 사용해요. 처음 가입하면 {BEAD_REWARDS.signupAnonymous}개를 받고,
               꿈을 기록하면 하루 {BEAD_REWARDS.dreamRecordDailyLimit}번까지 {BEAD_REWARDS.dreamRecord}개씩 받아요.
-              내 꿈이 팔리면 꿈값만큼 구슬이 들어오고, 부족한 구슬은 충전할 수 있어요.
+              내 꿈이 팔리면 꿈값만큼 구슬이 들어와요.{inApp ? "" : " 부족한 구슬은 충전할 수 있어요."}
               구슬을 현금으로 바꿀 수는 없어요.
             </span>
           </InfoTip>
@@ -107,9 +109,12 @@ export default async function Home() {
             {(summary?.bead_balance ?? 0).toLocaleString()}
             <span className="ml-0.5 text-base font-normal">개</span>
           </p>
-          <Link href="/beads" className="-mr-1 inline-flex min-h-10 items-center rounded-lg bg-white/5 px-4 font-cute text-sm active:scale-[0.98]">
-            + 충전
-          </Link>
+          {/* 아이폰 앱에서는 충전을 숨김 (결제 없는 앱으로 출시, 2026-12-29) */}
+          {!inApp && (
+            <Link href="/beads" className="-mr-1 inline-flex min-h-10 items-center rounded-lg bg-white/5 px-4 font-cute text-sm active:scale-[0.98]">
+              + 충전
+            </Link>
+          )}
         </div>
 
       </section>

@@ -13,6 +13,8 @@ const config: CapacitorConfig = {
     allowNavigation: ["mongsang-gage.vercel.app", "*.supabase.co", "*.kakao.com", "*.kakaocdn.net"],
   },
   ios: {
+    // 서버가 "앱에서 연 요청"을 알아보는 표시 (src/lib/app-request.ts). 앱에서는 결제 화면을 숨겨요
+    appendUserAgent: "MongsangApp",
     contentInset: "never",
     backgroundColor: "#ffffff",
   },

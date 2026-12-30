@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { isAppRequest } from "@/lib/app-request";
 import { safeNextPath } from "@/lib/next-path";
 import { createClient } from "@/lib/supabase/server";
 import ChargeForm from "./charge-form";
@@ -13,6 +14,7 @@ type Order = { id: string; order_code: string; amount_won: number; beads: number
 // 2026-11-04 사용자 "토스 송금 링크로": toss.me/<아이디>/<금액> 이면 금액이 미리 채워진 채 토스가 열림. 아이디는 TOSS_ME_ID (서버에서 읽음)
 // 토스 아이디가 없으면 예전 카카오페이 송금 링크(NEXT_PUBLIC_KAKAOPAY_SEND_URL), 둘 다 없으면 "준비 중". 카드 결제는 사업자 등록 뒤
 export default async function BeadsPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  if (await isAppRequest()) redirect("/"); // 아이폰 앱에는 결제 화면이 없어요 (2026-12-29)
   const next = safeNextPath((await searchParams).next);
   const supabase = await createClient();
   const {

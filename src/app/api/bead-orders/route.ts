@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isAppRequest } from "@/lib/app-request";
 import { packById } from "@/lib/beads";
 import { createAdminClient, isAdminConfigured } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -9,6 +10,7 @@ export async function POST(req: Request) {
   if (!isAdminConfigured()) {
     return NextResponse.json({ error: ".env.local 에 SUPABASE_SECRET_KEY 를 넣고 서버를 다시 켜 주세요." }, { status: 500 });
   }
+  if (await isAppRequest()) return NextResponse.json({ error: "앱에서는 구슬을 충전할 수 없어요." }, { status: 403 });
   const { packId } = (await req.json().catch(() => ({}))) as { packId?: string };
   const pack = packById(packId);
   if (!pack) return NextResponse.json({ error: "충전할 금액을 골라 주세요." }, { status: 400 });
