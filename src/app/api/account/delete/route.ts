@@ -17,6 +17,8 @@ export async function POST() {
   if (!user) return NextResponse.json({ error: "로그인이 필요해요." }, { status: 401 });
 
   const admin = createAdminClient();
+  // 내가 한 차단과 나를 향한 차단 기록도 지움 (계정 줄이 남는 경우에도 깨끗하게)
+  await admin.from("user_blocks").delete().or(`blocker_id.eq.${user.id},blocked_id.eq.${user.id}`);
   const { data: keepRow, error } = await admin.rpc("delete_account", { p_user: user.id });
   if (error) {
     console.error("delete_account error", error);
