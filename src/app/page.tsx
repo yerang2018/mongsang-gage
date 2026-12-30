@@ -140,14 +140,19 @@ export default async function Home() {
       {kept.length > 0 && <DreamList title="소장 중인 꿈" dreams={kept} empty="" />}
       {(myDreams ?? []).length === 0 && <p className="mt-6 text-center text-sm text-white/60">아직 적은 꿈이 없어요. 어젯밤 꿈부터 적어 보세요.</p>}
 
-      <TabBar />
-
-      {/* 애플 심사 필수: 앱 안에서 계정을 지울 수 있어야 함 (2026-12-29) */}
-      <p className="mt-6 text-center">
+      {/* 애플 심사 필수: 앱 안에서 계정을 지울 수 있어야 함. 차단 목록은 아이폰 앱에서만 (신고·차단이 앱 전용, 2026-12-29) */}
+      <p className="mt-6 flex justify-center gap-6">
+        {inApp && (
+          <Link href="/account/blocks" className="inline-flex min-h-11 items-center text-xs text-white/60 underline underline-offset-4">
+            차단 목록
+          </Link>
+        )}
         <Link href="/account/delete" className="inline-flex min-h-11 items-center text-xs text-white/60 underline underline-offset-4">
           계정 삭제
         </Link>
       </p>
+
+      <TabBar />
     </div>
   );
 }

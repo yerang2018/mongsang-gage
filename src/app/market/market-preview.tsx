@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { hideBlocked } from "@/lib/blocks";
 import { createClient } from "@/lib/supabase/server";
 import { buildBuzz, ListingRow, type Listing, type RecentSale } from "./listing-card";
 import MarketTicker from "./market-ticker";
@@ -13,8 +14,8 @@ export default async function MarketPreview({ me, compact }: { me?: string; comp
     supabase.rpc("market_listings", { p_tag: null, p_sort: DEFAULT_MARKET_SORT }),
     supabase.rpc("market_recent_sales"),
   ]);
-  const listings = sortMarketListings((listingsRes.data ?? []) as Listing[], DEFAULT_MARKET_SORT);
-  const sales = (recentRes.data ?? []) as RecentSale[];
+  const [visible, sales] = await hideBlocked(supabase, (listingsRes.data ?? []) as Listing[], (recentRes.data ?? []) as RecentSale[]);
+  const listings = sortMarketListings(visible, DEFAULT_MARKET_SORT);
 
   return (
     <section className="mt-6 text-left">

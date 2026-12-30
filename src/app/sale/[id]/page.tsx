@@ -10,6 +10,8 @@ import DreamCover, { CoverCredit } from "@/app/dream-cover";
 import { GradeBadge } from "@/app/market/listing-card";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
+import { SafetyMenu, UnblockButton } from "@/app/safety-actions";
+import { isBlocked } from "@/lib/blocks";
 import { getAdmin } from "@/lib/admin-auth";
 import { isAppRequest } from "@/lib/app-request";
 import { createAdminClient, isAdminConfigured } from "@/lib/supabase/admin";
@@ -85,6 +87,16 @@ export default async function SaleCardPage({ params, searchParams }: { params: P
     if (user.id === card.seller_id) viewer = { kind: "seller" };
     else if (!profile?.nickname) viewer = { kind: "no_nickname" };
     else viewer = { kind: "member", balance: summary?.bead_balance ?? 0 };
+  }
+  // 내가 차단한 판매자의 꿈: 내용을 보여 주지 않고 차단을 풀 수 있게만 (이미 산 꿈은 그대로 봄)
+  if (user && !isBuyer && user.id !== card.seller_id && (await isBlocked(supabase, user.id, card.seller_id))) {
+    return (
+      <div className="mt-6 space-y-4 text-center">
+        <p className="rounded-2xl bg-white/10 p-4 text-sm break-keep text-white/80">차단한 판매자의 꿈이에요.</p>
+        <UnblockButton blockedId={card.seller_id} />
+        <Link href="/market" className="block w-full rounded-2xl bg-moon py-4 font-cute text-lg text-night active:scale-[0.98]">장터에서 다른 꿈 보기</Link>
+      </div>
+    );
   }
   const preview = context.preview === "1" && user?.id === card.seller_id;
   if (preview) viewer = { kind: "guest" };
@@ -220,6 +232,9 @@ export default async function SaleCardPage({ params, searchParams }: { params: P
           <BuyerGets tags={card.luck_tags} />
         </div>
       )}
+
+      {/* 신고·차단: 애플 심사용이라 아이폰 앱 안에서만 (웹의 신고 버튼은 2026-11-04 예랑님 요청으로 뺀 상태 그대로) */}
+      {inApp && user && !isSeller && !preview && <SafetyMenu dreamId={card.dream_id} />}
 
 
     </div>
