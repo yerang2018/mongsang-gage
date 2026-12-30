@@ -150,6 +150,13 @@ export default async function Home() {
       )}
 
       <TabBar />
+
+      {/* 애플 심사 필수: 앱 안에서 계정을 지울 수 있어야 함 (2026-12-29) */}
+      <p className="mt-6 text-center">
+        <Link href="/account/delete" className="inline-flex min-h-11 items-center text-xs text-white/60 underline underline-offset-4">
+          계정 삭제
+        </Link>
+      </p>
     </div>
   );
 }
