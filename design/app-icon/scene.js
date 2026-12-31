@@ -1,5 +1,5 @@
 // 몽상가게 앱 아이콘의 3D 장면이에요 (three.js). render.mjs가 이 파일을 브라우저에서 열어 그림으로 저장해요.
-// 맨 아래 V에 시안들이 있어요. 지금 앱 아이콘은 tagA(가격표 단 달, 별 없는 바탕)예요.
+// 맨 아래 V에 시안들이 있어요. 지금 앱 아이콘은 tagB(가격표 단 달, 별 없는 차분한 바탕)예요.
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
