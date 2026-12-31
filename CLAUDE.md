@@ -59,7 +59,7 @@
 - **맥북에서 빌드하지 않는다**(저장 공간 6GB뿐). `.github/workflows/ios.yml`이 GitHub의 맥에서 빌드한다. `ios/`·`capacitor.config.ts`가 바뀌면 서명 없이 빌드만 확인하고, Actions에서 직접 실행하며 "TestFlight로 올리기"를 켜면 서명해서 App Store Connect로 올린다. 비밀 값 이름: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`, `APPLE_TEAM_ID`(예랑님이 넣음).
 - Capacitor CLI는 Node 24가 필요한데 맥북은 22다. 맥북에서는 `npx -y node@24 node_modules/@capacitor/cli/bin/capacitor sync ios`처럼 실행한다. 플러그인을 추가하면 sync로 `ios/App/CapApp-SPM/Package.swift`를 갱신해 함께 커밋한다.
 - 앱 안에서만 쓰는 기능은 `src/lib/native-app.ts`의 `isIosApp()`으로 가른다. Apple 로그인은 앱에서만 보이고(`landing.tsx`), 아이폰 창에서 받은 토큰으로 `signInWithIdToken`(게스트는 `linkIdentity`). Supabase Apple 설정: Client IDs에 번들 ID, 이메일 없는 사용자 허용. 비밀 키는 넣지 않았다(웹 Apple 로그인은 없음).
-- 아이콘과 시작 화면은 `scripts/make-app-icon.tsx`로 만든다. 아이콘은 투명 채널이 없어야 한다.
+- 앱 아이콘은 3D로 그린 "가격표 단 달"이다(2027-01-01 예랑님이 고름. 노란 초승달에 보라 가격표, 바탕에 별 없음). 원본과 다시 그리는 법은 `design/app-icon/`에 있다. 아이콘은 투명 채널이 없어야 한다. 시작 화면은 `scripts/make-app-icon.tsx`로 만든다(흰 바탕에 먹보라 달). 웹사이트의 달 표시(`src/app/moon-mark.tsx`)와 탭 아이콘(`favicon.ico`)은 예전 모양 그대로다.
 - **결제 없는 무료 앱으로 먼저 낸다**(2026-12-29 예랑님 결정. 사업자 등록을 예비창업 자격 때문에 미루는 중이라 인앱결제는 등록 뒤에). 앱이 보내는 표시 `MongsangApp`(capacitor.config.ts `appendUserAgent`)을 서버가 `src/lib/app-request.ts`의 `isAppRequest()`로 알아보고, 앱에서는 충전 버튼·충전 화면·충전 주문을 막는다. 앱 화면에 "웹에서 충전하세요" 같은 안내를 넣지 말 것(애플 심사 거절 사유).
 - **계정 삭제**(애플 심사 필수): MY 맨 아래 "계정 삭제" → `/account/delete` → `/api/account/delete`가 DB 함수 `delete_account`(0023)를 부르고 로그인 계정을 지운다. 판 꿈·거래 기록이 있으면 줄은 남기고 닉네임을 `탈퇴회원########`로 바꾼다. 웹과 앱 모두에 보인다.
 - **신고·차단은 아이폰 앱 안에서만 보인다**(2026-12-30 예랑님 허락. 웹은 11-04 요청대로 버튼 없음). 판매 화면의 `SafetyMenu`(`safety-actions.tsx`), MY 아래 "차단 목록"(`/account/blocks`), 장터·베스트셀러는 `src/lib/blocks.ts`의 `hideBlocked`로 거른다. DB 0024(`user_blocks`).
