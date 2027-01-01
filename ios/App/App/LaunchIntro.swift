@@ -177,7 +177,8 @@ final class LaunchIntroView: UIView {
             return
         }
 
-        player?.pause() // 별이 열리는 동안 가격표가 움직이지 않게
+        // 영상은 멈추지 않아요. 멈추면 별이 열리기 직전에 화면이 굳은 것처럼 보였어요 (가상 아이폰 녹화에서 0.7초쯤).
+        // 그사이 가격표는 한두 점밖에 안 움직여서 별 자리가 어긋나 보이지 않아요
         let star = Film.star(at: player?.currentTime().seconds ?? Film.named)
 
         // 영상이 화면을 꽉 채우게 늘어난 만큼 별 자리도 똑같이 옮겨요
@@ -197,7 +198,7 @@ final class LaunchIntroView: UIView {
         }
         let duration = 0.72
         // 시계 글자는 별이 화면 위쪽까지 닿을 무렵에 검게 바꿔요. 더 일찍 바꾸면 밤하늘 위에서 안 보여요
-        DispatchQueue.main.asyncAfter(deadline: .now() + duration * 0.7) { [weak self] in self?.onOpen() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + duration * 0.8) { [weak self] in self?.onOpen() }
 
         // 별 모양 구멍: 인트로에서 별만큼 도려내서 아래의 첫 화면이 보이게 해요
         let hole = CAShapeLayer()

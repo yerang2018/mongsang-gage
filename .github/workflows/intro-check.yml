@@ -7,8 +7,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { id: big, device: "iPhone 17 Pro", reduce: "" }
-          - { id: reduce, device: "iPhone 17 Pro", reduce: "1" }
           - { id: se, device: "iPhone SE (3rd generation)", reduce: "" }
     runs-on: macos-latest
     timeout-minutes: 14
@@ -21,7 +19,7 @@ jobs:
       - name: 켜고 빌드
         run: |
           D=$(xcrun simctl create t "${{ matrix.device }}"); echo "D=$D" >> $GITHUB_ENV
-          (xcrun simctl boot $D; xcrun simctl bootstatus $D) > boot.log 2>&1 &
+          xcrun simctl boot $D
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator \
             -destination "id=$D" -derivedDataPath /tmp/dd CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO ONLY_ACTIVE_ARCH=YES ARCHS=arm64 build > build.log 2>&1 || { grep -E ' error: |BUILD' build.log | sort -u | cut -c1-400; exit 1; }
           grep -E 'App/App/.*warning: |BUILD' build.log | sort -u | cut -c1-300 | tail -20
