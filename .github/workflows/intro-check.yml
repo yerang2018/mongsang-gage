@@ -1,7 +1,6 @@
 name: 인트로 녹화 시험(임시)
 on: { push: { branches: [tmp/intro-ci] } }
 permissions: { contents: read }
-concurrency: { group: rec-${{ github.ref }}, cancel-in-progress: false }
 jobs:
   rec:
     strategy:
