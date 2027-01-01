@@ -197,7 +197,7 @@ final class LaunchIntroView: UIView {
         }
         let duration = 0.72
         // 시계 글자는 별이 화면 위쪽까지 닿을 무렵에 검게 바꿔요. 더 일찍 바꾸면 밤하늘 위에서 안 보여요
-        DispatchQueue.main.asyncAfter(deadline: .now() + duration * 0.7) { [weak self] in self?.onOpen() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + duration * 0.8) { [weak self] in self?.onOpen() }
 
         // 별 모양 구멍: 인트로에서 별만큼 도려내서 아래의 첫 화면이 보이게 해요
         let hole = CAShapeLayer()
