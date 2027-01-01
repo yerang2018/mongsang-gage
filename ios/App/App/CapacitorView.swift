@@ -24,6 +24,10 @@ final class ShellViewController: CAPBridgeViewController {
     override func viewDidLoad() {
         super.viewDidLoad() // 여기서 사이트를 불러오기 시작해요
 
+        // 화면 왼쪽 끝을 오른쪽으로 밀면 앞 화면으로 돌아가요. 앱에는 브라우저의 뒤로 버튼이 없어서,
+        // 이게 없으면 카카오 로그인 화면에 들어갔다가 앱으로 돌아올 방법이 없어요 (2027-01-02 시뮬레이터에서 확인)
+        webView?.allowsBackForwardNavigationGestures = true
+
         // 불러오기가 끝나면 알려요. 인터넷이 안 돼서 연결 안내 화면이 떠도 끝난 것으로 봐요
         loadingObservation = webView?.observe(\.isLoading, options: [.new]) { [weak self] _, change in
             guard change.newValue == false else { return }
