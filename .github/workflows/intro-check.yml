@@ -7,7 +7,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { id: se, device: "iPhone SE (3rd generation)", reduce: "" }
+          - { id: big-a, device: "iPhone 17 Pro", reduce: "" }
+          - { id: big-b, device: "iPhone 17", reduce: "" }
     runs-on: macos-latest
     timeout-minutes: 14
     steps:
@@ -31,7 +32,7 @@ jobs:
           set -x +e
           lim 100 xcrun simctl bootstatus $D; lim 60 xcrun simctl install $D $APP || exit 1
           [ -n "${{ matrix.reduce }}" ] && xcrun simctl spawn $D defaults write com.apple.Accessibility ReduceMotionEnabled -bool true
-          lim 60 xcrun simctl launch $D com.mongsanggage.app; sleep 12; xcrun simctl io $D screenshot rec/warm.png; lim 10 xcrun simctl terminate $D com.mongsanggage.app; sleep 3
+          lim 60 xcrun simctl launch $D com.mongsanggage.app; sleep 12; xcrun simctl io $D screenshot rec/warm.png; curl -s -o /dev/null -w "site %{http_code} %{time_total}\n" https://mongsang-gage.vercel.app/; sleep 15; xcrun simctl io $D screenshot rec/warm-27s.png; lim 10 xcrun simctl terminate $D com.mongsanggage.app; sleep 3
           for n in 1 2; do
             xcrun simctl io $D recordVideo --codec h264 --force rec/${{ matrix.id }}$n.mov & P=$!; sleep 4
             lim 30 xcrun simctl launch $D com.mongsanggage.app; sleep 10
