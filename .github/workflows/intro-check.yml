@@ -1,49 +1,47 @@
 name: 인트로 녹화 시험(임시)
 on: { push: { branches: [tmp/intro-ci] } }
 permissions: { contents: read }
+concurrency: { group: rec-${{ github.ref }}, cancel-in-progress: false }
 jobs:
   rec:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { id: big, device: "iPhone 17 Pro", reduce: "" }
+          - { id: reduce, device: "iPhone 17 Pro", reduce: "1" }
+          - { id: se, device: "iPhone SE (3rd generation)", reduce: "" }
     runs-on: macos-latest
-    timeout-minutes: 30
+    timeout-minutes: 14
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: npx cap sync ios
-      - name: 가상 아이폰 켜기
+      - name: 켜고 빌드
         run: |
-          xcodebuild -version; xcrun simctl list runtimes; xcrun simctl list devicetypes | grep -i iphone | tail -30
-          cat > sims.sh <<'S'
-          mk(){ xcrun simctl create "$1" "$2"; }
-          BIG=$(mk big "iPhone 17 Pro" || mk big "iPhone 16 Pro")
-          SE=$(mk se "iPhone SE (3rd generation)" || true)
-          echo "BIG=$BIG" >> $GITHUB_ENV; echo "SE=$SE" >> $GITHUB_ENV
-          S
-          bash sims.sh
-      - name: 빌드
-        run: |
+          D=$(xcrun simctl create t "${{ matrix.device }}"); echo "D=$D" >> $GITHUB_ENV
+          (xcrun simctl boot $D; xcrun simctl bootstatus $D) > boot.log 2>&1 &
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator \
-            -destination "id=$BIG" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES ARCHS=arm64 build > build.log 2>&1 || { grep -E ' error: |BUILD' build.log | sort -u | cut -c1-400; exit 1; }
+            -destination "id=$D" -derivedDataPath /tmp/dd CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO ONLY_ACTIVE_ARCH=YES ARCHS=arm64 build > build.log 2>&1 || { grep -E ' error: |BUILD' build.log | sort -u | cut -c1-400; exit 1; }
           grep -E 'App/App/.*warning: |BUILD' build.log | sort -u | cut -c1-300 | tail -20
       - name: 녹화
+        timeout-minutes: 6
         run: |
-          mkdir -p rec; export APP=/tmp/dd/Build/Products/Release-iphonesimulator/App.app; ls -la $APP | head -40
-          cat > rec.sh <<'S'
-          set -x
-          inst(){ xcrun simctl install $1 "$APP" || exit 1; }
-          rec(){ # 기기 이름
-            xcrun simctl io $1 recordVideo --codec h264 --force rec/$2.mov & P=$!; sleep 4
-            xcrun simctl launch --terminate-running-process $1 com.mongsanggage.app; sleep ${3:-11}
-            kill -INT $P; wait $P || true; xcrun simctl io $1 screenshot rec/$2-end.png; xcrun simctl terminate $1 com.mongsanggage.app || true; sleep 2; }
-          xcrun simctl boot $BIG; xcrun simctl bootstatus $BIG; sleep 20; codesign --force --deep -s - "$APP" || true; inst $BIG
-          rec $BIG big1; rec $BIG big2
-          xcrun simctl spawn $BIG defaults write com.apple.Accessibility ReduceMotionEnabled -bool true; rec $BIG reduce
-          xcrun simctl spawn $BIG log show --last 5m --predicate 'process == "App"' --style compact 2>/dev/null | grep -iE 'error|fault|constraint|AVPlayer|FigFile' | tail -40 > rec/log.txt || true
-          xcrun simctl shutdown $BIG
-          if [ -n "$SE" ]; then xcrun simctl boot $SE; xcrun simctl bootstatus $SE; sleep 15; inst $SE; rec $SE se; fi
-          S
-          bash rec.sh; ls -la rec
+          mkdir -p rec; APP=/tmp/dd/Build/Products/Release-iphonesimulator/App.app
+          lim(){ perl -e 'alarm shift; exec @ARGV' "$@"; }
+          set -x +e
+          lim 100 xcrun simctl bootstatus $D; lim 60 xcrun simctl install $D $APP || exit 1
+          [ -n "${{ matrix.reduce }}" ] && xcrun simctl spawn $D defaults write com.apple.Accessibility ReduceMotionEnabled -bool true
+          lim 60 xcrun simctl launch $D com.mongsanggage.app; sleep 12; xcrun simctl io $D screenshot rec/warm.png; lim 10 xcrun simctl terminate $D com.mongsanggage.app; sleep 3
+          for n in 1 2; do
+            xcrun simctl io $D recordVideo --codec h264 --force rec/${{ matrix.id }}$n.mov & P=$!; sleep 4
+            lim 30 xcrun simctl launch $D com.mongsanggage.app; sleep 10
+            kill -INT $P; for i in 1 2 3 4 5 6 7 8 9 10; do kill -0 $P 2>/dev/null || break; sleep 1; done; kill -9 $P
+            xcrun simctl io $D screenshot rec/end$n.png; lim 10 xcrun simctl terminate $D com.mongsanggage.app; sleep 2
+          done
+          ls -la rec; exit 0
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: rec, path: rec }
+        with: { name: "rec-${{ matrix.id }}", path: rec }
