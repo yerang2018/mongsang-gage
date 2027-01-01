@@ -2,6 +2,7 @@ import Link from "next/link";
 import Brand from "@/app/brand";
 import { MoonEnvelope } from "@/app/dreams/[id]/grade-reveal";
 import ReadingSections from "@/app/reading-sections";
+import SaveImage from "@/app/save-image";
 import { formatOpenAt, type GiftView } from "@/lib/gift";
 import { gradeByCode } from "@/lib/grades";
 import OpenCountdown from "./open-countdown";
@@ -50,12 +51,13 @@ export default function GiftScreen({ g, token }: { g: GiftView; token: string })
             height={1920}
             className="mx-auto w-full max-w-xs rounded-2xl bg-night shadow-lg"
           />
-          <a
-            href={`/g/${token}/talisman.png?download=1`}
+          <SaveImage
+            imageUrl={`/g/${token}/talisman.png`}
+            fileName="mongsang-talisman.png"
             className="mt-4 flex min-h-12 items-center justify-center rounded-2xl bg-moon font-cute text-lg text-night active:scale-[0.98]"
           >
             부적 카드 저장하기
-          </a>
+          </SaveImage>
         </section>
       )}
 
