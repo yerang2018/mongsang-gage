@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { saveAiConsent } from "@/app/dreams/new/ai-consent";
 
 // 확인에 체크해야 삭제 버튼이 눌려요. 지운 뒤에는 첫 화면으로 돌아가요
 export default function DeleteForm() {
@@ -18,6 +19,8 @@ export default function DeleteForm() {
       setBusy(false);
       return;
     }
+    saveAiConsent(false); // 다음에 시작하는 사람에게는 AI 동의를 다시 물어봄
+    window.sessionStorage.clear(); // 적다 만 꿈도 지움
     window.location.replace("/"); // 로그인 상태가 남지 않게 화면을 새로 엶
   }
 

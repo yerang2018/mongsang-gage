@@ -20,15 +20,15 @@ const STEPS = ["어젯밤 꿈을 적어요", "해몽과 등급을 받아요", "�
 // 첫 화면: 서비스 소개 + [카카오로 시작하기] + [게스트로 들어가기].
 // 카카오로 로그인한 뒤 닉네임이 아직 없으면 같은 화면에서 이어서 닉네임을 받음 (예전 두 번째 화면 '/onboarding'을 합침, 2026-11-17)
 // mode "login" = 카카오 시작 버튼, "nickname" = 카카오로 로그인은 했고 닉네임만 남음
-export default function Landing({ mode = "login", guest = false }: { mode?: "login" | "nickname"; guest?: boolean }) {
+export default function Landing({ mode = "login", guest = false, apple = false }: { mode?: "login" | "nickname"; guest?: boolean; apple?: boolean }) {
   return (
     <Suspense>
-      <LandingBody mode={mode} guest={guest} />
+      <LandingBody mode={mode} guest={guest} apple={apple} />
     </Suspense>
   );
 }
 
-function LandingBody({ mode, guest }: { mode: "login" | "nickname"; guest: boolean }) {
+function LandingBody({ mode, guest, apple }: { mode: "login" | "nickname"; guest: boolean; apple: boolean }) {
   const router = useRouter();
   const params = useSearchParams();
   const next = safeNextPath(params.get("next"));
@@ -237,7 +237,7 @@ function LandingBody({ mode, guest }: { mode: "login" | "nickname"; guest: boole
               {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-600">{error}</p>}
             </form>
             <p className="mt-6 text-sm text-moon">시작 선물 꿈 구슬 {BEAD_REWARDS.signupAnonymous.toLocaleString()}개</p>
-            {!guest && <p className="mt-6 text-xs leading-relaxed text-white/60">다음에도 같은 카카오 계정으로 로그인하면 이 닉네임과 꿈·구슬을 그대로 사용할 수 있어요.</p>}
+            {!guest && <p className="mt-6 text-xs leading-relaxed text-white/60">다음에도 같은 {apple ? "Apple" : "카카오"} 계정으로 로그인하면 이 닉네임과 꿈·구슬을 그대로 사용할 수 있어요.</p>}
           </div>
         )}
       </div>
