@@ -12,6 +12,8 @@ import { KeepOrSell, SharePanel } from "./sell-panel";
 import DreamCover, { CoverCredit } from "@/app/dream-cover";
 import { GradeBadge } from "@/app/market/listing-card";
 import { getSalesCount } from "@/lib/sell-to-many";
+import { SafetyMenu } from "@/app/safety-actions";
+import { isAppRequest } from "@/lib/app-request";
 
 type DreamRow = {
   id: string;
@@ -123,6 +125,8 @@ export default async function DreamResultPage({
         {isSeller && <SellerSection dream={dream} grade={grade} trades={trades} buyerNickname={partnerNickname} many={salesCount !== null} />}
       </div>
       <Link href="/market" className="mt-4 flex min-h-12 w-full items-center justify-center rounded-xl border border-moon/30 font-cute text-moon">꿈장터로 가기</Link>
+      {/* 산 꿈은 원문 전체가 보이는 화면이라 여기서도 신고·차단할 수 있어야 해요 (애플 심사, 아이폰 앱에서만) */}
+      {isBuyer && (await isAppRequest()) && <SafetyMenu dreamId={dream.id} />}
       <ExperienceFeedback kind="reading" localKey={dream.id} />
       </GradeReveal>
     </div>
