@@ -31,6 +31,9 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: "#ffffff",
+  // 아이폰 앱은 화면이 시계·배터리 표시 밑과 홈 막대 밑까지 이어져요. 이 값이 있어야
+  // env(safe-area-inset-*)가 그 높이를 알려 줘서 위아래를 띄울 수 있어요 (globals.css). 브라우저에서는 0이라 그대로예요
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
