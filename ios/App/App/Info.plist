@@ -35,6 +35,9 @@
 	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<!-- 공유 창에서 "이미지 저장"을 고르면 아이폰이 보여 주는 설명. 없으면 공유 창에 "이미지 저장"이 안 나와요 (2027-01-02 시뮬레이터에서 확인) -->
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>꿈 계약서와 부적 카드 그림을 사진 앱에 저장할 때 써요.</string>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
