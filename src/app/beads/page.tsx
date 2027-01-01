@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isAppRequest } from "@/lib/app-request";
+import { CONTACT_EMAIL } from "@/lib/contact";
 import { safeNextPath } from "@/lib/next-path";
 import { createClient } from "@/lib/supabase/server";
 import ChargeForm from "./charge-form";
@@ -114,8 +115,8 @@ export default async function BeadsPage({ searchParams }: { searchParams: Promis
 
       <p className="mt-6 border-t border-white/10 pt-4 text-center text-xs text-white/60">
         문의 메일 :{" "}
-        <a href="mailto:woonyoungja@gmail.com" className="underline">
-          woonyoungja@gmail.com
+        <a href={`mailto:${CONTACT_EMAIL}`} className="underline">
+          {CONTACT_EMAIL}
         </a>
       </p>
     </div>
