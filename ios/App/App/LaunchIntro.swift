@@ -35,10 +35,23 @@ final class LaunchIntroView: UIView {
         static let named: Double = 2.3
         /// 영상이 안 나오는 경우에도 이 시간이 지나면 넘어가요
         static let giveUp: Double = 4
-        /// 가격표 위 별의 자리(영상 너비·높이에 대한 비율), 크기(너비에 대한 비율), 기울기
-        static let star = CGPoint(x: 0.535, y: 0.4125)
+        /// 가격표 위 별의 크기(영상 너비에 대한 비율)와 기울기
         static let starRadius: CGFloat = 0.053
         static let starTilt: CGFloat = 0.2
+        /// 별의 자리(영상 너비·높이에 대한 비율). 가격표가 흔들려서 0.2초마다 적어 뒀어요 (design/app-intro의 pack이 알려 주는 값)
+        static let starFrom = 2.2, starEvery = 0.2
+        static let starX: [CGFloat] = [0.5383, 0.5418, 0.5396, 0.5399, 0.5443, 0.5494, 0.5532, 0.5556, 0.5563, 0.5550, 0.5520, 0.5478, 0.5430, 0.5383, 0.5345, 0.5321, 0.5314, 0.5325, 0.5354, 0.5396, 0.5444, 0.5492, 0.5532, 0.5557, 0.5563, 0.5550, 0.5520]
+        static let starY: [CGFloat] = [0.4118, 0.4126, 0.4130, 0.4131, 0.4128, 0.4120, 0.4110, 0.4101, 0.4095, 0.4093, 0.4094, 0.4098, 0.4106, 0.4114, 0.4123, 0.4131, 0.4137, 0.4140, 0.4140, 0.4136, 0.4129, 0.4120, 0.4110, 0.4101, 0.4095, 0.4093, 0.4094]
+        /// 4.2초부터는 3.2초마다 똑같이 되풀이돼요
+        static let loopStart = 4.2, loop = 3.2
+
+        static func star(at time: Double) -> CGPoint {
+            var t = time.isFinite ? time : named
+            if t > loopStart { t = loopStart + (t - loopStart).truncatingRemainder(dividingBy: loop) }
+            let place = min(Double(starX.count - 1), max(0, (t - starFrom) / starEvery))
+            let i = min(starX.count - 2, Int(place)), k = CGFloat(place - Double(i))
+            return CGPoint(x: starX[i] + (starX[i + 1] - starX[i]) * k, y: starY[i] + (starY[i + 1] - starY[i]) * k)
+        }
     }
 
     var onOpen: () -> Void = {}
@@ -159,9 +172,12 @@ final class LaunchIntroView: UIView {
             return
         }
 
+        player?.pause() // 별이 열리는 동안 가격표가 움직이지 않게
+        let star = Film.star(at: player?.currentTime().seconds ?? Film.named)
+
         // 영상이 화면을 꽉 채우게 늘어난 만큼 별 자리도 똑같이 옮겨요
         let scale = max(bounds.width / Film.size.width, bounds.height / Film.size.height)
-        let center = CGPoint(x: bounds.midX + (Film.star.x - 0.5) * Film.size.width * scale, y: bounds.midY + (Film.star.y - 0.5) * Film.size.height * scale)
+        let center = CGPoint(x: bounds.midX + (star.x - 0.5) * Film.size.width * scale, y: bounds.midY + (star.y - 0.5) * Film.size.height * scale)
         let small = Film.starRadius * Film.size.width * scale
         let corner = [CGPoint.zero, CGPoint(x: bounds.maxX, y: 0), CGPoint(x: 0, y: bounds.maxY), CGPoint(x: bounds.maxX, y: bounds.maxY)]
             .map { hypot($0.x - center.x, $0.y - center.y) }.max() ?? 1000

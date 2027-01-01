@@ -19,14 +19,13 @@ jobs:
           BIG=$(mk big "iPhone 17 Pro" || mk big "iPhone 16 Pro")
           SE=$(mk se "iPhone SE (3rd generation)" || true)
           echo "BIG=$BIG" >> $GITHUB_ENV; echo "SE=$SE" >> $GITHUB_ENV
-          xcrun simctl boot $BIG
           S
           bash sims.sh
       - name: 빌드
         run: |
-          set -o pipefail
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build | grep -E 'error|warning: |BUILD' | head -60
+            -destination "id=$BIG" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES ARCHS=arm64 build > build.log 2>&1 || { grep -E ' error: |BUILD' build.log | sort -u | cut -c1-400; exit 1; }
+          grep -E 'App/App/.*warning: |BUILD' build.log | sort -u | cut -c1-300 | tail -20
       - name: 녹화
         run: |
           mkdir -p rec; APP=/tmp/dd/Build/Products/Release-iphonesimulator/App.app; ls -la $APP | head -40
@@ -35,7 +34,7 @@ jobs:
             xcrun simctl io $1 recordVideo --codec h264 --force rec/$2.mov & P=$!; sleep 4
             xcrun simctl launch --terminate-running-process $1 com.mongsanggage.app; sleep ${3:-11}
             kill -INT $P; wait $P || true; xcrun simctl io $1 screenshot rec/$2-end.png; xcrun simctl terminate $1 com.mongsanggage.app || true; sleep 2; }
-          xcrun simctl bootstatus $BIG; sleep 20; xcrun simctl install $BIG $APP
+          xcrun simctl boot $BIG; xcrun simctl bootstatus $BIG; sleep 20; xcrun simctl install $BIG $APP
           rec $BIG big1; rec $BIG big2
           xcrun simctl spawn $BIG defaults write com.apple.Accessibility ReduceMotionEnabled -bool true; rec $BIG reduce
           xcrun simctl spawn $BIG log show --last 5m --predicate 'process == "App"' --style compact 2>/dev/null | grep -iE 'error|fault|constraint|AVPlayer|FigFile' | tail -40 > rec/log.txt || true
