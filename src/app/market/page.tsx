@@ -81,8 +81,8 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
 
       {bestsellers && <BestsellerShelf items={bestsellers} />}
 
-      {/* 정렬은 목록을 내려 볼 때 위에 붙어요. 아이폰 앱에서는 시계·배터리 표시 바로 아래에 붙어요 (브라우저에서는 0) */}
-      <div className="kk-market-filters sticky top-[env(safe-area-inset-top)] z-30 -mx-4 mt-6 border-b border-white/10 bg-background px-4">
+      {/* 정렬은 목록을 내려 볼 때 위에 붙어요. */}
+      <div className="kk-market-filters sticky top-0 z-30 -mx-4 mt-6 border-b border-white/10 bg-background px-4">
         <div className="flex items-center justify-between gap-2">
           <p className="text-sm text-white/70">{query ? "찾은 꿈" : "판매 중"} {listings.length}개</p>
           <div className="flex items-center gap-2">

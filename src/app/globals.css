@@ -33,20 +33,6 @@ body {
   font-synthesis: none;
 }
 
-/* 아이폰 앱: 화면이 시계·배터리 표시 밑까지 이어져서 맨 위 글자가 겹쳤어요 (2027-01-02 시뮬레이터에서 확인).
-   그 높이만큼 위를 띄우고, 내려 볼 때 글이 시계 밑으로 비치지 않게 바탕색 띠로 가려요.
-   브라우저에서는 env(safe-area-inset-top)이 0이라 화면이 그대로예요. 띠는 아래 탭(40)보다 위, 팝업(50)보다 아래 */
-main { padding-top: calc(1.5rem + env(safe-area-inset-top)); }
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0 0 auto 0;
-  height: env(safe-area-inset-top);
-  background: var(--background);
-  z-index: 45;
-  pointer-events: none;
-}
-
 /* 시안 12: 제목은 고운바탕 400, 버튼·강조는 SUIT 500. */
 h1,
 h2,
