@@ -13,6 +13,7 @@ export default async function DeleteAccountPage() {
     data: { user },
   } = await (await createClient()).auth.getUser();
   if (!user) redirect("/");
+  const withApple = user.identities?.some((i) => i.provider === "apple");
 
   return (
     <div>
@@ -30,6 +31,13 @@ export default async function DeleteAccountPage() {
         <li>· 남은 구슬은 사라지고 돌려받을 수 없어요.</li>
         <li>· 이미 판 꿈은 산 분이 계속 볼 수 있고, 판 사람 이름은 &quot;탈퇴회원&quot;으로 바뀌어요.</li>
       </ul>
+
+      {/* Apple 로그인 연결은 서버에서 끊지 못해서(애플 열쇠가 없음), 애플 안내(TN3194)대로 직접 끊는 방법을 알려 줘요 */}
+      {withApple && (
+        <p className="mt-4 text-sm leading-relaxed break-keep text-white/70">
+          Apple 로그인 연결은 아이폰 설정에서 맨 위 내 이름 → Apple로 로그인 → 몽상가게를 차례로 눌러 끊을 수 있어요.
+        </p>
+      )}
 
       <DeleteForm />
     </div>

@@ -75,7 +75,8 @@
 - **App Store Connect**(2027-01-02): 예랑님 개인 개발자 계정(팀 `36RTPZM7DN`, 업바이블과 같은 계정)에 앱 아이디 `com.mongsanggage.app`(Sign In with Apple 포함)를 등록하고 앱을 만들었다. 앱 번호 `6855172653`, 이름 "몽상가게 - 꿈해몽, 꿈일기, 꿈 사고팔기", SKU `mongsanggage-ios-001`. 등록 정보 초안은 CLAUDE 문서(https://claude.ai/artifact/3Z7hvB9sVgH8kseoNJmgxC)의 글을 넣었다. **심사 제출은 예랑님이 직접 말했을 때만** 한다.
 - **앱 파일 서명과 올리기**(2027-01-02): 맥북 Xcode에는 애플 계정이 없고, App Store Connect API 팀 열쇠("mongsang-gage upload", 역할 앱 관리)로 올린다. 열쇠는 `~/.appstoreconnect/private_keys/`, 배포 인증서의 개인 키는 `~/.appstoreconnect/signing/`에만 있다. **내용을 출력하거나 저장소·채팅에 넣지 말 것.** 보관 파일(archive)은 자동 서명으로 만들고, 올릴 때(export)는 수동 서명으로 인증서 "Apple Distribution"과 프로파일 "Mongsang Gage App Store"를 지정한다. 자동 서명으로 올리면 "Cloud signing permission error"가 난다. 둘 다 2028-01-01에 끝나니 그 전에 새로 만든다. 같은 버전으로 다시 올릴 때는 빌드 번호(`CURRENT_PROJECT_VERSION`)를 하나 올린다.
 - **앱 안의 그림 저장**: 앱에는 내려받기 기능이 없다. 그림 저장 버튼은 `src/app/save-image.tsx`를 쓴다(브라우저는 내려받기, 앱은 공유 창의 "이미지 저장"). `Info.plist`의 `NSPhotoLibraryAddUsageDescription`을 지우면 공유 창에 "이미지 저장"이 안 나온다. 카메라·마이크·위치를 쓰는 기능을 넣을 때도 `Info.plist`에 설명을 먼저 넣는다.
-- 남은 일: 심사 제출(예랑님 말이 있어야 누른다), 실제 아이폰에서 Apple 로그인 확인, 사업자 등록 뒤 인앱결제.
+- **AI 동의**(2027-01-02, 애플 심사 규칙 5.1.2(i)): 앱에서 첫 해몽 전에 Google Gemini에 보내는 내용을 알리고 허락을 받는다(`src/app/dreams/new/ai-consent.tsx`, 기기에 기억). AI에 보내는 내용이나 회사를 바꾸면 이 창과 `/privacy`를 같이 고치고 `KEY` 번호를 올려 다시 묻는다. Gemini 무료 등급이라 Google이 내용을 서비스 개선에 쓰고 사람이 읽을 수 있다고 적었다. 유료 등급으로 바꾸면 이 문장을 고친다.
+- 남은 일: 심사 제출(예랑님 말이 있어야 누른다), 실제 아이폰에서 Apple 로그인 확인, 사업자 등록 뒤 인앱결제. Apple 계정 삭제 때 로그인 연결을 서버에서 끊기(애플이 권함, Sign in with Apple 열쇠가 필요). Gemini 약관은 18세 미만이 쓸 만한 앱에 쓰지 말라고 하는데 우리 약관은 만 14세부터라 예랑님 결정이 필요하다.
 
 ### 지금 안 쓰는 것
 - 꿈 구하기는 없앰(`/requests/*`는 장터로 보냄). DB 표와 함수(0008)는 남아 있음.

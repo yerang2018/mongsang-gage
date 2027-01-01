@@ -37,7 +37,7 @@ export default async function Home() {
 
   const { data: profile } = await supabase.from("profiles").select("nickname").eq("id", user.id).single();
   // 닉네임이 아직 없으면 첫 화면에서 이어서 닉네임을 받음 (게스트도 여기서 닉네임을 정함)
-  if (!profile?.nickname) return <Landing mode="nickname" guest={user.is_anonymous} />;
+  if (!profile?.nickname) return <Landing mode="nickname" guest={user.is_anonymous} apple={user.app_metadata.provider === "apple"} />;
 
   const inApp = await isAppRequest();
   const [{ data: summary }, { data: myDreams }, { data: trades, error: tradeError }] = await Promise.all([
@@ -225,7 +225,7 @@ function DreamList({ id, title, dreams, empty, showSale }: { id?: string; title:
                   <span className="block text-xs text-white/65">
                     {gradeByCode(d.grade)?.name}
                     {" · "}
-                    {new Date(d.created_at).toLocaleDateString("ko-KR")}
+                    {new Date(d.created_at).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" })}
                   </span>
                 </span>
                 {showSale && SALE_BADGE[d.sale_status] && (

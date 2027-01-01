@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { DreamStreamEvent } from "@/app/api/dreams/route";
 import SafetyNotice from "@/app/safety-notice";
 import { BEAD_REWARDS } from "@/lib/grades";
@@ -10,6 +10,17 @@ import DreamWaiting, { type LiveReading } from "./dream-waiting";
 import { isValidBirthDate, todayInKorea } from "@/lib/birth-date";
 import { MOOD_OPTIONS, UPCOMING_OPTIONS, WHEN_OPTIONS, hasUpcomingEvent, type Mood, type Upcoming, type When } from "@/lib/dream-context";
 import ChoiceChips from "./choice-chips";
+import AiConsent, { hasAiConsent, saveAiConsent } from "./ai-consent";
+import { isIosApp } from "@/lib/native-app";
+
+// 적던 꿈을 이 탭에서만 잠깐 기억해요. 실수로 뒤로 가거나 처리방침을 보고 돌아와도 글이 남아 있게. 해몽이 끝나면 지워요
+const DRAFT_KEY = "mongsang_dream_draft";
+function saveDraft(text: string) {
+  try {
+    if (text) window.sessionStorage.setItem(DRAFT_KEY, text);
+    else window.sessionStorage.removeItem(DRAFT_KEY);
+  } catch {}
+}
 
 const EMPTY_LIVE: LiveReading = { readings: [], scoring: false, retrying: false };
 
@@ -25,6 +36,12 @@ export default function NewDreamPage() {
   const [live, setLive] = useState<LiveReading>(EMPTY_LIVE);
   const [error, setError] = useState("");
   const [safety, setSafety] = useState(false);
+  const [askingAi, setAskingAi] = useState(false);
+  useEffect(() => {
+    try {
+      setDreamText((now) => now || window.sessionStorage.getItem(DRAFT_KEY) || "");
+    } catch {}
+  }, []);
 
   // 서버가 해몽을 만드는 동안 한 줄씩 보내는 소식(NDJSON)을 받아 기다림 화면에 반영
   function apply(e: DreamStreamEvent) {
@@ -42,9 +59,14 @@ export default function NewDreamPage() {
     }
   }
 
-  async function submit() {
+  async function submit(agreed = false) {
     if (!isValidBirthDate(birthDate)) {
       setError("생년월일을 확인해 주세요.");
+      return;
+    }
+    // 아이폰 앱: 처음 한 번은 Google AI에 보내도 되는지 물어본 뒤에만 보내요 (애플 심사 규칙)
+    if (isIosApp() && !agreed && !hasAiConsent()) {
+      setAskingAi(true);
       return;
     }
     setLoading(true);
@@ -78,8 +100,12 @@ export default function NewDreamPage() {
           if (!line.trim()) continue;
           const e = JSON.parse(line) as DreamStreamEvent;
           if (e.type === "error") throw new Error(e.error);
-          if (e.type === "safety") return setSafety(true);
+          if (e.type === "safety") {
+            saveDraft("");
+            return setSafety(true);
+          }
           if (e.type === "done") {
+            saveDraft("");
             const q = new URLSearchParams({ new: "1", ...(e.beadsAwarded ? { beads: String(e.beadsAwarded) } : {}) });
             router.push(`/dreams/${e.id}?${q}`);
             return;
@@ -109,7 +135,10 @@ export default function NewDreamPage() {
       <textarea
         aria-label="꿈 내용"
         value={dreamText}
-        onChange={(e) => setDreamText(e.target.value)}
+        onChange={(e) => {
+          setDreamText(e.target.value);
+          saveDraft(e.target.value);
+        }}
         rows={7}
         maxLength={2000}
         placeholder="예) 시골집 마당에 커다란 돼지가 들어왔는데, 금화를 물고 있었어요. 엄마가 웃으면서 잡으라고 했고 저는 신났어요."
@@ -152,7 +181,7 @@ export default function NewDreamPage() {
 
       <button
         type="button"
-        onClick={submit}
+        onClick={() => submit()}
         disabled={loading || len < 10}
         className="mt-6 w-full rounded-2xl bg-moon py-4 font-cute text-lg text-night active:scale-[0.98] disabled:opacity-40"
       >
@@ -161,6 +190,16 @@ export default function NewDreamPage() {
       {error && <p className="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-600">{error}</p>}
       <p className="mt-4 text-center text-sm leading-relaxed break-keep text-white/70">해몽은 나만 볼 수 있어요. 팔지 말지는 결과를 보고 골라요.</p>
       <p className="mt-2 text-center text-xs text-white/60">꿈을 적으면 구슬 {BEAD_REWARDS.dreamRecord}개 (하루 {BEAD_REWARDS.dreamRecordDailyLimit}번까지)</p>
+      {askingAi && (
+        <AiConsent
+          onClose={() => setAskingAi(false)}
+          onAgree={() => {
+            saveAiConsent(true);
+            setAskingAi(false);
+            submit(true);
+          }}
+        />
+      )}
     </div>
   );
 }

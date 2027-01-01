@@ -3,6 +3,7 @@ import { Gowun_Batang, Song_Myung } from "next/font/google";
 import localFont from "next/font/local";
 import MoonMark from "@/app/moon-mark";
 import Tracker from "./tracker";
+import AppNavProgress from "./app-nav-progress";
 import "./globals.css";
 
 // 서비스 이름은 송명체, 제목은 고운바탕, 본문과 버튼은 SUIT를 사용해요.
@@ -45,6 +46,7 @@ export default function RootLayout({
           <div className="flex-1">{children}</div>
           <p className="mt-6 flex items-center justify-center gap-2 text-xs text-white/60"><MoonMark size={14} />꿈의 기운을 잇는 곳</p>
           <Tracker />
+          <AppNavProgress />
         </main>
       </body>
     </html>
