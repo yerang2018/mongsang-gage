@@ -34,8 +34,9 @@ final class ShellViewController: CAPBridgeViewController {
             DispatchQueue.main.async { self?.reportFirstLoad() }
         }
 
-        // 인터넷이 아주 느려도 인트로에 갇히지 않게, 10초가 지나면 그냥 웹 화면을 보여 줘요
-        DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in
+        // 인터넷이 아주 느려도 인트로에 갇히지 않게, 20초가 지나면 그냥 웹 화면을 보여 줘요.
+        // 처음에는 10초였는데, 사이트가 늦게 뜨면 별이 열리고 빈 흰 화면이 나와서 늘렸어요 (2027-01-02 가상 아이폰에서 확인)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 20) { [weak self] in
             self?.reportFirstLoad()
         }
     }
