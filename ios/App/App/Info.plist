@@ -48,5 +48,8 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<!-- 사이트가 흰 바탕 하나뿐이라 앱도 밝은 모양으로 고정해요. 없으면 다크 모드에서 시계·배터리 글자가 흰색이 되어 안 보일 수 있어요 -->
+	<key>UIUserInterfaceStyle</key>
+	<string>Light</string>
 </dict>
 </plist>
