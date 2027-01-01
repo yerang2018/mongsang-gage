@@ -202,38 +202,54 @@ final class LaunchIntroView: UIView {
             path.addPath(star)
             return path
         }
-        // 구멍 가장자리의 빛과, 처음에 별을 채우는 흰빛은 도려낸 그림 위에 따로 그려요
+        let cream = UIColor(red: 1, green: 0.95, blue: 0.83, alpha: 1).cgColor
+        // 별 둘레에 번지는 빛. 도려내는 판 안에 두면 별 바깥쪽에만 번져요
+        var glows: [CALayer] = []
+        for (radius, strength) in [(5.0, 0.7), (20.0, 0.75)] {
+            let glow = CALayer()
+            glow.frame = bounds
+            glow.shadowColor = cream
+            glow.shadowOffset = .zero
+            glow.shadowRadius = radius
+            glow.shadowOpacity = Float(strength)
+            stage.layer.addSublayer(glow)
+            glows.append(glow)
+        }
+        // 가장자리의 또렷한 선과, 처음에 별을 채우는 흰빛은 도려낸 그림 위에 따로 그려요
         let light = CALayer()
         light.frame = bounds
         layer.addSublayer(light)
-        let cream = UIColor(red: 1, green: 0.95, blue: 0.83, alpha: 1)
-        var shapes: [(CAShapeLayer, [CGPath])] = [(hole, holes)]
-        for (width, alpha) in [(44.0, 0.10), (24.0, 0.18), (10.0, 0.4), (3.0, 0.9)] {
-            let rim = CAShapeLayer()
-            rim.frame = bounds
-            rim.fillColor = nil
-            rim.strokeColor = cream.withAlphaComponent(alpha).cgColor
-            rim.lineWidth = width
-            rim.lineJoin = .round
-            light.addSublayer(rim)
-            shapes.append((rim, stars))
-        }
+        let rim = CAShapeLayer()
+        rim.frame = bounds
+        rim.fillColor = nil
+        rim.strokeColor = cream
+        rim.lineWidth = 2
+        rim.lineJoin = .round
+        light.addSublayer(rim)
         let fill = CAShapeLayer()
         fill.frame = bounds
         fill.fillColor = UIColor.white.cgColor
         light.addSublayer(fill)
-        shapes.append((fill, stars))
 
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         CATransaction.setCompletionBlock { [weak self] in self?.finish() }
-        for (shape, paths) in shapes {
-            let move = CAKeyframeAnimation(keyPath: "path")
+        func grow(_ layer: CALayer, _ key: String, _ paths: [CGPath]) {
+            let move = CAKeyframeAnimation(keyPath: key)
             move.values = paths
             move.calculationMode = .linear
             move.duration = duration
-            shape.path = paths.last
-            shape.add(move, forKey: "open")
+            layer.add(move, forKey: "open")
+        }
+        hole.path = holes.last
+        grow(hole, "path", holes)
+        for shape in [rim, fill] {
+            shape.path = stars.last
+            grow(shape, "path", stars)
+        }
+        for glow in glows {
+            glow.shadowPath = stars.last
+            grow(glow, "shadowPath", stars)
         }
         let clear = CAKeyframeAnimation(keyPath: "opacity")
         clear.values = [1, 1, 0]
