@@ -7,37 +7,39 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { id: big-a, device: "iPhone 17 Pro", reduce: "" }
-          - { id: big-b, device: "iPhone 17", reduce: "" }
+          - { id: big, url: "", secs: 12 }
+          - { id: slow, url: "https://10.255.255.1", secs: 26 }
     runs-on: macos-latest
-    timeout-minutes: 14
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: npm }
       - run: npm ci
-      - run: npx cap sync ios
-      - name: 켜고 빌드
+      - run: |
+          [ -n "${{ matrix.url }}" ] && sed -i '' 's#url: "https://mongsang-gage.vercel.app"#url: "${{ matrix.url }}"#' capacitor.config.ts
+          npx cap sync ios; cat ios/App/App/capacitor.config.json
+      - name: 빌드
         run: |
-          D=$(xcrun simctl create t "${{ matrix.device }}"); echo "D=$D" >> $GITHUB_ENV
-          xcrun simctl boot $D
+          D=$(xcrun simctl create t "iPhone 17 Pro"); echo "D=$D" >> $GITHUB_ENV
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator \
             -destination "id=$D" -derivedDataPath /tmp/dd CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO ONLY_ACTIVE_ARCH=YES ARCHS=arm64 build > build.log 2>&1 || { grep -E ' error: |BUILD' build.log | sort -u | cut -c1-400; exit 1; }
           grep -E 'App/App/.*warning: |BUILD' build.log | sort -u | cut -c1-300 | tail -20
       - name: 녹화
-        timeout-minutes: 6
+        timeout-minutes: 9
         run: |
           mkdir -p rec; APP=/tmp/dd/Build/Products/Release-iphonesimulator/App.app
           lim(){ perl -e 'alarm shift; exec @ARGV' "$@"; }
           set -x +e
-          lim 100 xcrun simctl bootstatus $D; lim 60 xcrun simctl install $D $APP || exit 1
-          [ -n "${{ matrix.reduce }}" ] && xcrun simctl spawn $D defaults write com.apple.Accessibility ReduceMotionEnabled -bool true
-          lim 60 xcrun simctl launch $D com.mongsanggage.app; sleep 12; xcrun simctl io $D screenshot rec/warm.png; curl -s -o /dev/null -w "site %{http_code} %{time_total}\n" https://mongsang-gage.vercel.app/; sleep 15; xcrun simctl io $D screenshot rec/warm-27s.png; lim 10 xcrun simctl terminate $D com.mongsanggage.app; sleep 3
+          xcrun simctl boot $D; lim 180 xcrun simctl bootstatus $D; sleep 30; uptime
+          lim 150 xcrun simctl install $D $APP || exit 1
+          lim 60 xcrun simctl launch $D com.mongsanggage.app; sleep 15; xcrun simctl io $D screenshot rec/warm.png; lim 10 xcrun simctl terminate $D com.mongsanggage.app; sleep 3
+          curl -s -o /dev/null -w "site %{http_code} %{time_total}\n" https://mongsang-gage.vercel.app/; uptime
           for n in 1 2; do
             xcrun simctl io $D recordVideo --codec h264 --force rec/${{ matrix.id }}$n.mov & P=$!; sleep 4
-            lim 30 xcrun simctl launch $D com.mongsanggage.app; sleep 10
+            lim 30 xcrun simctl launch $D com.mongsanggage.app; sleep ${{ matrix.secs }}
             kill -INT $P; for i in 1 2 3 4 5 6 7 8 9 10; do kill -0 $P 2>/dev/null || break; sleep 1; done; kill -9 $P
-            xcrun simctl io $D screenshot rec/end$n.png; lim 10 xcrun simctl terminate $D com.mongsanggage.app; sleep 2
+            xcrun simctl io $D screenshot rec/end$n.png; lim 10 xcrun simctl terminate $D com.mongsanggage.app; sleep 2; uptime
           done
           ls -la rec; exit 0
       - uses: actions/upload-artifact@v4

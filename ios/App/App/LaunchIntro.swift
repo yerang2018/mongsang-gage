@@ -59,6 +59,7 @@ final class LaunchIntroView: UIView {
     private let film = AVPlayerLayer()
     private var player: AVPlayer?
     private var observer: Any?
+    private var ending: NSObjectProtocol?
     private var started = false
     private var named = false
     private var ready = false
@@ -86,6 +87,7 @@ final class LaunchIntroView: UIView {
 
     deinit {
         if let observer { player?.removeTimeObserver(observer) }
+        if let ending { NotificationCenter.default.removeObserver(ending) }
     }
 
     override func layoutSubviews() {
@@ -133,6 +135,12 @@ final class LaunchIntroView: UIView {
 
         observer = player.addBoundaryTimeObserver(forTimes: [NSValue(time: CMTime(seconds: Film.named, preferredTimescale: 600))], queue: .main) { [weak self] in
             self?.nameShown()
+        }
+        // 영상이 끝나도록 사이트가 안 떴으면 흔들리는 부분을 되풀이해요 (끝 장면과 똑같은 장면으로 돌아가서 이음매가 안 보여요)
+        ending = NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: player.currentItem, queue: .main) { [weak player] _ in
+            player?.seek(to: CMTime(seconds: Film.loopStart + Film.loop, preferredTimescale: 600), toleranceBefore: .zero, toleranceAfter: .zero) { _ in
+                player?.play()
+            }
         }
         player.play()
         DispatchQueue.main.asyncAfter(deadline: .now() + Film.giveUp) { [weak self] in
