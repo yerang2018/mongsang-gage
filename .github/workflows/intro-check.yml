@@ -1,0 +1,48 @@
+name: 인트로 녹화 시험(임시)
+on: { push: { branches: [tmp/intro-ci] } }
+permissions: { contents: read }
+jobs:
+  rec:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx cap sync ios
+      - name: 가상 아이폰 켜기
+        run: |
+          xcodebuild -version; xcrun simctl list runtimes; xcrun simctl list devicetypes | grep -i iphone | tail -30
+          cat > sims.sh <<'S'
+          mk(){ xcrun simctl create "$1" "$2"; }
+          BIG=$(mk big "iPhone 17 Pro" || mk big "iPhone 16 Pro")
+          SE=$(mk se "iPhone SE (3rd generation)" || true)
+          echo "BIG=$BIG" >> $GITHUB_ENV; echo "SE=$SE" >> $GITHUB_ENV
+          xcrun simctl boot $BIG
+          S
+          bash sims.sh
+      - name: 빌드
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build | grep -E 'error|warning: |BUILD' | head -60
+      - name: 녹화
+        run: |
+          mkdir -p rec; APP=/tmp/dd/Build/Products/Release-iphonesimulator/App.app; ls -la $APP | head -40
+          cat > rec.sh <<'S'
+          rec(){ # 기기 이름
+            xcrun simctl io $1 recordVideo --codec h264 --force rec/$2.mov & P=$!; sleep 4
+            xcrun simctl launch --terminate-running-process $1 com.mongsanggage.app; sleep ${3:-11}
+            kill -INT $P; wait $P || true; xcrun simctl io $1 screenshot rec/$2-end.png; xcrun simctl terminate $1 com.mongsanggage.app || true; sleep 2; }
+          xcrun simctl bootstatus $BIG; sleep 20; xcrun simctl install $BIG $APP
+          rec $BIG big1; rec $BIG big2
+          xcrun simctl spawn $BIG defaults write com.apple.Accessibility ReduceMotionEnabled -bool true; rec $BIG reduce
+          xcrun simctl spawn $BIG log show --last 5m --predicate 'process == "App"' --style compact 2>/dev/null | grep -iE 'error|fault|constraint|AVPlayer|FigFile' | tail -40 > rec/log.txt || true
+          xcrun simctl shutdown $BIG
+          if [ -n "$SE" ]; then xcrun simctl boot $SE; xcrun simctl bootstatus $SE; sleep 15; xcrun simctl install $SE $APP; rec $SE se; fi
+          S
+          bash rec.sh; ls -la rec
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: rec, path: rec }

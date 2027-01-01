@@ -1,0 +1,258 @@
+import AVFoundation
+import SwiftUI
+
+/// 앱을 켤 때 나오는 인트로 (2027-01-02 예랑님 "앱 인트로도 모션 그래픽 애니메이션으로").
+///
+/// 별이 떨어지며 초승달을 그리고 → 달 끝에 가격표가 걸리고 → 별이 가격표에 내려앉으면 이름이 떠올라요 (Intro.mp4).
+/// 이름까지 나오고 사이트도 다 불러왔으면, 가격표의 별이 커지면서 그 안으로 첫 화면이 열려요.
+/// 사이트가 늦으면 로고가 살랑살랑 흔들리며 기다려요. 영상 원본과 다시 만드는 법은 design/app-intro/에 있어요.
+struct LaunchIntro: UIViewRepresentable {
+    /// 사이트를 다 불러왔는지 (CapacitorView가 알려 줘요)
+    var siteReady: Bool
+    /// 별이 열리기 시작할 때
+    var onOpen: () -> Void
+    /// 다 열려서 인트로를 치워도 될 때
+    var onFinish: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeUIView(context: Context) -> LaunchIntroView {
+        let view = LaunchIntroView(reduceMotion: reduceMotion)
+        view.onOpen = onOpen
+        view.onFinish = onFinish
+        return view
+    }
+
+    func updateUIView(_ view: LaunchIntroView, context: Context) {
+        if siteReady { view.siteIsReady() }
+    }
+}
+
+final class LaunchIntroView: UIView {
+    private enum Film {
+        static let size = CGSize(width: 1320, height: 2868)
+        /// 이름까지 다 나온 시각. 이때부터 첫 화면으로 넘어갈 수 있어요
+        static let named: Double = 2.3
+        /// 영상이 안 나오는 경우에도 이 시간이 지나면 넘어가요
+        static let giveUp: Double = 4
+        /// 가격표 위 별의 자리(영상 너비·높이에 대한 비율), 크기(너비에 대한 비율), 기울기
+        static let star = CGPoint(x: 0.535, y: 0.4125)
+        static let starRadius: CGFloat = 0.053
+        static let starTilt: CGFloat = 0.2
+    }
+
+    var onOpen: () -> Void = {}
+    var onFinish: () -> Void = {}
+
+    private let reduceMotion: Bool
+    private let stage = UIView() // 영상과 시작 그림을 담는 판. 별 모양 구멍은 여기에 뚫어요
+    private let still = UIImageView(image: UIImage(named: "Splash")) // 시작 화면과 같은 그림. 영상 첫 장면과 똑같아서 이음매가 안 보여요
+    private let film = AVPlayerLayer()
+    private var player: AVPlayer?
+    private var observer: Any?
+    private var started = false
+    private var named = false
+    private var ready = false
+    private var opening = false
+
+    init(reduceMotion: Bool) {
+        self.reduceMotion = reduceMotion
+        super.init(frame: .zero)
+        backgroundColor = .clear
+        clipsToBounds = true
+        isAccessibilityElement = false
+        accessibilityElementsHidden = true
+        still.contentMode = .scaleAspectFill
+        stage.isUserInteractionEnabled = false
+        stage.addSubview(still)
+        addSubview(stage)
+        film.videoGravity = .resizeAspectFill
+        stage.layer.addSublayer(film)
+        // 기다리기 싫으면 화면을 톡 눌러 넘길 수 있어요 (사이트가 준비됐을 때)
+        addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(skip)))
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("코드로만 만들어요") }
+
+    deinit {
+        if let observer { player?.removeTimeObserver(observer) }
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        stage.frame = bounds
+        still.frame = bounds
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        film.frame = bounds
+        CATransaction.commit()
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        guard window != nil, !started else { return }
+        started = true
+        play()
+    }
+
+    // MARK: 영상
+
+    private func play() {
+        guard let url = Bundle.main.url(forResource: "Intro", withExtension: "mp4") else { return nameShown() }
+        // 소리 없는 영상이라, 듣고 있던 음악이 끊기지 않게 해요
+        try? AVAudioSession.sharedInstance().setCategory(.ambient, options: .mixWithOthers)
+        let player = AVPlayer(url: url)
+        player.isMuted = true
+        player.allowsExternalPlayback = false
+        player.preventsDisplaySleepDuringVideoPlayback = false
+        player.actionAtItemEnd = .pause
+        player.automaticallyWaitsToMinimizeStalling = false
+        self.player = player
+        film.player = player
+
+        if reduceMotion {
+            // "동작 줄이기"를 켠 분께는 움직임 없이 완성된 로고만 부드럽게 보여 줘요
+            film.opacity = 0
+            player.seek(to: CMTime(seconds: 5, preferredTimescale: 600), toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
+                DispatchQueue.main.async { self?.film.opacity = 1 }
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in self?.nameShown() }
+            return
+        }
+
+        observer = player.addBoundaryTimeObserver(forTimes: [NSValue(time: CMTime(seconds: Film.named, preferredTimescale: 600))], queue: .main) { [weak self] in
+            self?.nameShown()
+        }
+        player.play()
+        DispatchQueue.main.asyncAfter(deadline: .now() + Film.giveUp) { [weak self] in self?.nameShown() }
+    }
+
+    private func nameShown() {
+        named = true
+        openIfPossible()
+    }
+
+    func siteIsReady() {
+        guard !ready else { return }
+        ready = true
+        openIfPossible()
+    }
+
+    @objc private func skip() {
+        nameShown()
+    }
+
+    // MARK: 별이 열리며 첫 화면으로
+
+    private func openIfPossible() {
+        guard named, ready, !opening, window != nil else { return }
+        opening = true
+        // 지금 화면 갱신(SwiftUI)이 끝난 다음에 시작해요
+        DispatchQueue.main.async { [weak self] in self?.open() }
+    }
+
+    private func open() {
+        onOpen()
+        if reduceMotion {
+            UIView.animate(withDuration: 0.35, animations: { self.alpha = 0 }, completion: { _ in self.finish() })
+            return
+        }
+
+        // 영상이 화면을 꽉 채우게 늘어난 만큼 별 자리도 똑같이 옮겨요
+        let scale = max(bounds.width / Film.size.width, bounds.height / Film.size.height)
+        let center = CGPoint(x: bounds.midX + (Film.star.x - 0.5) * Film.size.width * scale, y: bounds.midY + (Film.star.y - 0.5) * Film.size.height * scale)
+        let small = Film.starRadius * Film.size.width * scale
+        let corner = [CGPoint.zero, CGPoint(x: bounds.maxX, y: 0), CGPoint(x: 0, y: bounds.maxY), CGPoint(x: bounds.maxX, y: bounds.maxY)]
+            .map { hypot($0.x - center.x, $0.y - center.y) }.max() ?? 1000
+        let big = corner / Self.starWaist * 1.04 // 별의 오목한 허리까지 화면 밖으로 나가는 크기
+
+        let steps = 48
+        let stars: [CGPath] = (0...steps).map { i in
+            let u = CGFloat(i) / CGFloat(steps)
+            let breath = 1 + 0.45 * sin(min(1, u / 0.3) * .pi * 0.72) // 먼저 살짝 부풀었다가
+            let grow = pow(max(0, (u - 0.14) / 0.86), 2.6) // 점점 빨라지며 활짝
+            return Self.star(center: center, radius: small * breath + (big - small) * grow, angle: Film.starTilt - 0.5 * u * u)
+        }
+        let duration = 0.72
+
+        // 별 모양 구멍: 인트로에서 별만큼 도려내서 아래의 첫 화면이 보이게 해요
+        let hole = CAShapeLayer()
+        hole.frame = bounds
+        hole.fillRule = .evenOdd
+        let holes: [CGPath] = stars.map { star in
+            let path = CGMutablePath()
+            path.addRect(bounds.insetBy(dx: -4, dy: -4))
+            path.addPath(star)
+            return path
+        }
+        // 구멍 가장자리의 빛과, 처음에 별을 채우는 흰빛은 도려낸 그림 위에 따로 그려요
+        let light = CALayer()
+        light.frame = bounds
+        layer.addSublayer(light)
+        let cream = UIColor(red: 1, green: 0.95, blue: 0.83, alpha: 1)
+        var shapes: [(CAShapeLayer, [CGPath])] = [(hole, holes)]
+        for (width, alpha) in [(44.0, 0.10), (24.0, 0.18), (10.0, 0.4), (3.0, 0.9)] {
+            let rim = CAShapeLayer()
+            rim.frame = bounds
+            rim.fillColor = nil
+            rim.strokeColor = cream.withAlphaComponent(alpha).cgColor
+            rim.lineWidth = width
+            rim.lineJoin = .round
+            light.addSublayer(rim)
+            shapes.append((rim, stars))
+        }
+        let fill = CAShapeLayer()
+        fill.frame = bounds
+        fill.fillColor = UIColor.white.cgColor
+        light.addSublayer(fill)
+        shapes.append((fill, stars))
+
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        CATransaction.setCompletionBlock { [weak self] in self?.finish() }
+        for (shape, paths) in shapes {
+            let move = CAKeyframeAnimation(keyPath: "path")
+            move.values = paths
+            move.calculationMode = .linear
+            move.duration = duration
+            shape.path = paths.last
+            shape.add(move, forKey: "open")
+        }
+        let clear = CAKeyframeAnimation(keyPath: "opacity")
+        clear.values = [1, 1, 0]
+        clear.keyTimes = [0, 0.42, 0.72]
+        clear.duration = duration
+        fill.opacity = 0
+        fill.add(clear, forKey: "clear")
+        stage.layer.mask = hole
+        CATransaction.commit()
+    }
+
+    private func finish() {
+        player?.pause()
+        film.player = nil
+        isHidden = true
+        onFinish()
+    }
+
+    // MARK: 별 모양 (로고의 별과 같은 곡선: |x|^0.56 + |y|^0.56 = 1)
+
+    /// 별에서 가장 오목한 곳까지의 거리 (꼭짓점까지를 1로 봤을 때)
+    private static let starWaist: CGFloat = sqrt(2) * pow(2, -1 / 0.56)
+
+    private static func star(center: CGPoint, radius: CGFloat, angle: CGFloat) -> CGPath {
+        let path = CGMutablePath()
+        let count = 160
+        let points: [CGPoint] = (0..<count).map { i in
+            let a = CGFloat(i) / CGFloat(count) * 2 * .pi
+            let c = cos(a), s = sin(a)
+            let x = (c < 0 ? -1 : 1) * pow(abs(c), 2 / 0.56) * radius
+            let y = (s < 0 ? -1 : 1) * pow(abs(s), 2 / 0.56) * radius
+            return CGPoint(x: center.x + x * cos(angle) - y * sin(angle), y: center.y + x * sin(angle) + y * cos(angle))
+        }
+        path.addLines(between: points)
+        path.closeSubpath()
+        return path
+    }
+}
