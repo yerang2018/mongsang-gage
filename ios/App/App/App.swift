@@ -21,7 +21,6 @@ struct CapacitorApp: App {
 /// 앱 화면 전체: 흰 바탕, 그 위에 웹 화면, 맨 위에 인트로 (LaunchIntro.swift)
 private struct ShellRoot: View {
     @State private var siteReady = false
-    @State private var introOpening = false
     @State private var introDone = false
 
     var body: some View {
@@ -39,14 +38,11 @@ private struct ShellRoot: View {
             if !introDone {
                 LaunchIntro(
                     siteReady: siteReady,
-                    onOpen: { introOpening = true },
                     onFinish: { introDone = true }
                 )
                 .ignoresSafeArea()
                 .zIndex(1)
             }
         }
-        // 인트로는 밤하늘이라 시계·배터리 글자를 희게, 첫 화면이 열리면 검게
-        .preferredColorScheme(introOpening ? .light : .dark)
     }
 }
