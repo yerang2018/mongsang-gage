@@ -56,7 +56,7 @@
 
 ### 아이폰 앱 (2026-12-29 시작, 아직 앱스토어 제출 전)
 - Capacitor 9 껍데기(`ios/`, `capacitor.config.ts`)가 운영 사이트를 그대로 띄운다. 화면 수정은 사이트 배포만으로 앱에 반영되고, 아이콘·권한·플러그인을 바꿀 때만 앱을 다시 빌드한다. 번들 ID `com.mongsanggage.app`, 아이폰 전용, 세로 고정.
-- **맥북에서 빌드하지 않는다**(저장 공간 6GB뿐). `.github/workflows/ios.yml`이 GitHub의 맥에서 빌드한다. `ios/`·`capacitor.config.ts`가 바뀌면 서명 없이 빌드만 확인하고, Actions에서 직접 실행하며 "TestFlight로 올리기"를 켜면 서명해서 App Store Connect로 올린다. 비밀 값 이름: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`, `APPLE_TEAM_ID`(예랑님이 넣음).
+- **빌드**: 평소에는 `.github/workflows/ios.yml`이 GitHub의 맥에서 서명 없이 빌드만 확인한다(`ios/`·`capacitor.config.ts`가 바뀔 때). **앱스토어에 올릴 파일은 맥북의 Xcode로 만든다**(2027-01-01 예랑님 "니가 알아서 다 만들어". 열쇠를 GitHub에 넣는 일을 예랑님께 넘기지 않으려고 바꿈). 껍데기 앱이라 빌드 산출물이 200MB쯤이지만, 맥북 저장 공간이 적으니 **저장소 밖 임시 폴더에 만들고 올린 뒤 지운다.** 명령: `xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath <임시 폴더>/App.xcarchive -derivedDataPath <임시 폴더>/dd DEVELOPMENT_TEAM=<팀 ID> -allowProvisioningUpdates archive`. Xcode(Settings → Accounts)에 애플 계정이 로그인돼 있어야 하고, 비밀번호와 인증번호는 예랑님만 넣을 수 있다. Actions의 "TestFlight로 올리기"는 비밀 값(`ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`, `APPLE_TEAM_ID`)이 없어 지금은 쓰지 않는다.
 - Capacitor CLI는 Node 24가 필요한데 맥북은 22다. 맥북에서는 `npx -y node@24 node_modules/@capacitor/cli/bin/capacitor sync ios`처럼 실행한다. 플러그인을 추가하면 sync로 `ios/App/CapApp-SPM/Package.swift`를 갱신해 함께 커밋한다.
 - 앱 안에서만 쓰는 기능은 `src/lib/native-app.ts`의 `isIosApp()`으로 가른다. Apple 로그인은 앱에서만 보이고(`landing.tsx`), 아이폰 창에서 받은 토큰으로 `signInWithIdToken`(게스트는 `linkIdentity`). Supabase Apple 설정: Client IDs에 번들 ID, 이메일 없는 사용자 허용. 비밀 키는 넣지 않았다(웹 Apple 로그인은 없음).
 - 앱 아이콘은 3D로 그린 "가격표 단 달"이다(2027-01-01 예랑님이 고름. 노란 초승달에 보라 가격표. 바탕은 별 없는 차분한 남보라, 시안 `tagB`). 원본과 다시 그리는 법은 `design/app-icon/`에 있다. 아이콘은 투명 채널이 없어야 한다. 시작 화면은 `scripts/make-app-icon.tsx`로 만든다(흰 바탕에 먹보라 달). 웹사이트의 달 표시(`src/app/moon-mark.tsx`)와 탭 아이콘(`favicon.ico`)은 예전 모양 그대로다.
@@ -65,7 +65,8 @@
 - **신고·차단은 아이폰 앱 안에서만 보인다**(2026-12-30 예랑님 허락. 웹은 11-04 요청대로 버튼 없음). 판매 화면의 `SafetyMenu`(`safety-actions.tsx`), MY 아래 "차단 목록"(`/account/blocks`), 장터·베스트셀러는 `src/lib/blocks.ts`의 `hideBlocked`로 거른다. DB 0024(`user_blocks`).
 - DB 0023·0024는 운영 DB에 실행함(2026-12-30, 예랑님 허락). 실제 사이트에서 버리는 손님 계정으로 차단 → 계정 삭제까지 확인함. 거래 기록이 있는 계정의 삭제(줄을 남기는 경우)는 임시 DB에서만 확인.
 - 앱스토어 소개 글·화면 사진 문구에 "재미로 보는 콘텐츠예요", "보장이 아니에요" 같은 면책 문구를 넣지 않는다(2026-12-30 예랑님 요청).
-- 남은 일: 앱스토어 등록 정보 확정과 화면 사진 만들기, 개인정보 처리방침 페이지(`/privacy`), TestFlight 올리기(예랑님이 열쇠를 GitHub Secrets에 넣은 뒤), 사업자 등록 뒤 인앱결제.
+- **이용약관 `/terms`, 개인정보 처리방침 `/privacy`**(2027-01-02, 애플 심사 필수: 처리방침 주소, 글을 올리는 앱의 약관 동의). 누구나 열 수 있는 주소지만 **링크는 아이폰 앱 안에서만 보인다**: 시작 화면의 동의 한 줄(`landing.tsx`)과 MY 맨 아래(`page.tsx`). 웹사이트에는 링크를 두지 않았다(2026-10-30 예랑님이 작은 안내 글씨와 개인정보 안내를 빼 달라고 함). 내용은 실제 코드·DB와 맞춰 썼으니 받는 정보, 맡기는 회사, 신고 처리 방식이 바뀌면 같이 고치고 시행일(`src/app/legal.tsx`)을 바꾼다. 약관에 "만 14세부터", "신고는 24시간 안에 확인"이라고 적었다(애플이 글 올리는 앱에 요구하는 약속이라 관리자 화면의 신고를 매일 봐야 한다). 문의 메일은 `src/lib/contact.ts`.
+- 남은 일: 앱스토어에 올리기(애플 계정 로그인 뒤 앱 등록, 앱 파일 올리기, 등록 정보와 화면 사진 넣기, 심사 제출), 사업자 등록 뒤 인앱결제.
 
 ### 지금 안 쓰는 것
 - 꿈 구하기는 없앰(`/requests/*`는 장터로 보냄). DB 표와 함수(0008)는 남아 있음.

@@ -141,7 +141,18 @@ export default async function Home() {
       {(myDreams ?? []).length === 0 && <p className="mt-6 text-center text-sm text-white/60">아직 적은 꿈이 없어요. 어젯밤 꿈부터 적어 보세요.</p>}
 
       {/* 애플 심사 필수: 앱 안에서 계정을 지울 수 있어야 함. 차단 목록은 아이폰 앱에서만 (신고·차단이 앱 전용, 2026-12-29) */}
-      <p className="mt-6 flex justify-center gap-6">
+      {/* 이용약관·개인정보 처리방침도 앱 안에서 열 수 있어야 해서 아이폰 앱에서만 보여요 (2027-01-02) */}
+      <p className="mt-6 flex flex-wrap justify-center gap-x-6">
+        {inApp && (
+          <>
+            <Link href="/terms" className="inline-flex min-h-11 items-center text-xs text-white/60 underline underline-offset-4">
+              이용약관
+            </Link>
+            <Link href="/privacy" className="inline-flex min-h-11 items-center text-xs text-white/60 underline underline-offset-4">
+              개인정보 처리방침
+            </Link>
+          </>
+        )}
         {inApp && (
           <Link href="/account/blocks" className="inline-flex min-h-11 items-center text-xs text-white/60 underline underline-offset-4">
             차단 목록

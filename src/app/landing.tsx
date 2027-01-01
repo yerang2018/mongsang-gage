@@ -194,6 +194,20 @@ function LandingBody({ mode, guest }: { mode: "login" | "nickname"; guest: boole
             >
               게스트로 들어가기
             </button>
+            {/* 애플 심사: 글을 올리는 앱은 시작할 때 약관 동의를 받아야 해요 (2027-01-02). 아이폰 앱에서만 보여요 (웹은 작은 안내 글씨를 뺀 그대로) */}
+            {iosApp && (
+              <p className="mt-4 text-xs leading-relaxed break-keep text-white/60">
+                시작하면{" "}
+                <Link href="/terms" className="underline underline-offset-4">
+                  이용약관
+                </Link>
+                과{" "}
+                <Link href="/privacy" className="underline underline-offset-4">
+                  개인정보 처리방침
+                </Link>
+                에 동의한 것으로 봐요.
+              </p>
+            )}
             <p className="mt-4 flex justify-center gap-6 text-sm">
               <Link href="/guide" className="inline-flex min-h-11 items-center text-moon underline underline-offset-4">사용방법</Link>
               <Link href="/market" className="inline-flex min-h-11 items-center text-moon underline underline-offset-4">장터 구경하기</Link>
