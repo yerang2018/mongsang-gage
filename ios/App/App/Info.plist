@@ -49,7 +49,7 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-	<!-- 시작 화면이 밤하늘이라 시계·배터리 글자를 희게. 앱이 뜬 뒤에는 App.swift가 바꿔요 -->
+	<!-- 시작 화면이 밤하늘이라 시계·배터리 글자를 희게. 앱이 뜬 뒤에는 LaunchIntro.swift가 바꿔요 -->
 	<key>UIStatusBarStyle</key>
 	<string>UIStatusBarStyleLightContent</string>
 	<key>UIViewControllerBasedStatusBarAppearance</key>

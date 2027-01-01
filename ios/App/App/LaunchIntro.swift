@@ -9,8 +9,6 @@ import SwiftUI
 struct LaunchIntro: UIViewRepresentable {
     /// 사이트를 다 불러왔는지 (CapacitorView가 알려 줘요)
     var siteReady: Bool
-    /// 첫 화면이 화면 위쪽까지 보이기 시작할 때 (시계 글자색을 바꿔요)
-    var onOpen: () -> Void
     /// 다 열려서 인트로를 치워도 될 때
     var onFinish: () -> Void
 
@@ -18,7 +16,6 @@ struct LaunchIntro: UIViewRepresentable {
 
     func makeUIView(context: Context) -> LaunchIntroView {
         let view = LaunchIntroView(reduceMotion: reduceMotion)
-        view.onOpen = onOpen
         view.onFinish = onFinish
         return view
     }
@@ -54,7 +51,6 @@ final class LaunchIntroView: UIView {
         }
     }
 
-    var onOpen: () -> Void = {}
     var onFinish: () -> Void = {}
 
     private let reduceMotion: Bool
@@ -104,8 +100,9 @@ final class LaunchIntroView: UIView {
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
-        guard window != nil, !started else { return }
+        guard let window, !started else { return }
         started = true
+        window.overrideUserInterfaceStyle = .dark // 인트로는 밤하늘이라 시계·배터리 글자를 희게
         play()
     }
 
@@ -172,12 +169,13 @@ final class LaunchIntroView: UIView {
 
     private func open() {
         if reduceMotion {
-            onOpen()
+            blackenClock()
             UIView.animate(withDuration: 0.35, animations: { self.alpha = 0 }, completion: { _ in self.finish() })
             return
         }
 
-        player?.pause() // 별이 열리는 동안 가격표가 움직이지 않게
+        // 영상은 멈추지 않아요. 멈추면 별이 열리기 직전에 화면이 굳은 것처럼 보였어요 (가상 아이폰 녹화에서 0.7초쯤).
+        // 그사이 가격표는 한두 점밖에 안 움직여서 별 자리가 어긋나 보이지 않아요
         let star = Film.star(at: player?.currentTime().seconds ?? Film.named)
 
         // 영상이 화면을 꽉 채우게 늘어난 만큼 별 자리도 똑같이 옮겨요
@@ -197,7 +195,7 @@ final class LaunchIntroView: UIView {
         }
         let duration = 0.72
         // 시계 글자는 별이 화면 위쪽까지 닿을 무렵에 검게 바꿔요. 더 일찍 바꾸면 밤하늘 위에서 안 보여요
-        DispatchQueue.main.asyncAfter(deadline: .now() + duration * 0.8) { [weak self] in self?.onOpen() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + duration * 0.8) { [weak self] in self?.blackenClock() }
 
         // 별 모양 구멍: 인트로에서 별만큼 도려내서 아래의 첫 화면이 보이게 해요
         let hole = CAShapeLayer()
@@ -268,7 +266,13 @@ final class LaunchIntroView: UIView {
         CATransaction.commit()
     }
 
+    /// 첫 화면은 흰 바탕이라 시계·배터리 글자를 다시 검게
+    private func blackenClock() {
+        window?.overrideUserInterfaceStyle = .light
+    }
+
     private func finish() {
+        blackenClock()
         player?.pause()
         film.player = nil
         isHidden = true
