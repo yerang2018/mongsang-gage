@@ -2,7 +2,7 @@ import SwiftUI
 import Capacitor
 import WebKit
 
-/// 웹 화면. 첫 화면을 다 불러오면 onFirstLoad를 한 번 불러요 (App.swift가 그때 시작 그림을 걷어요)
+/// 웹 화면. 첫 화면을 다 불러오면 onFirstLoad를 한 번 불러요 (App.swift가 그때 인트로를 열어요)
 public struct CapacitorView: UIViewControllerRepresentable {
     var onFirstLoad: () -> Void = {}
 
@@ -34,7 +34,7 @@ final class ShellViewController: CAPBridgeViewController {
             DispatchQueue.main.async { self?.reportFirstLoad() }
         }
 
-        // 인터넷이 아주 느려도 시작 그림에 갇히지 않게, 10초가 지나면 그냥 웹 화면을 보여 줘요
+        // 인터넷이 아주 느려도 인트로에 갇히지 않게, 10초가 지나면 그냥 웹 화면을 보여 줘요
         DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in
             self?.reportFirstLoad()
         }
