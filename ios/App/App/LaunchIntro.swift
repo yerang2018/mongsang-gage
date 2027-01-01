@@ -9,7 +9,7 @@ import SwiftUI
 struct LaunchIntro: UIViewRepresentable {
     /// 사이트를 다 불러왔는지 (CapacitorView가 알려 줘요)
     var siteReady: Bool
-    /// 별이 열리기 시작할 때
+    /// 첫 화면이 화면 위쪽까지 보이기 시작할 때 (시계 글자색을 바꿔요)
     var onOpen: () -> Void
     /// 다 열려서 인트로를 치워도 될 때
     var onFinish: () -> Void
@@ -33,7 +33,7 @@ final class LaunchIntroView: UIView {
         static let size = CGSize(width: 1320, height: 2868)
         /// 이름까지 다 나온 시각. 이때부터 첫 화면으로 넘어갈 수 있어요
         static let named: Double = 2.3
-        /// 영상이 안 나오는 경우에도 이 시간이 지나면 넘어가요
+        /// 이 시간이 지나도록 영상이 시작도 못 했으면 기다리지 않고 넘어가요
         static let giveUp: Double = 4
         /// 가격표 위 별의 크기(영상 너비에 대한 비율)와 기울기
         static let starRadius: CGFloat = 0.053
@@ -138,7 +138,12 @@ final class LaunchIntroView: UIView {
             self?.nameShown()
         }
         player.play()
-        DispatchQueue.main.asyncAfter(deadline: .now() + Film.giveUp) { [weak self] in self?.nameShown() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + Film.giveUp) { [weak self] in
+            guard let self, (self.player?.currentTime().seconds ?? 0) < 0.1 else { return }
+            self.nameShown()
+        }
+        // 영상이 중간에 멈춰도 갇히지 않게
+        DispatchQueue.main.asyncAfter(deadline: .now() + Film.giveUp * 2) { [weak self] in self?.nameShown() }
     }
 
     private func nameShown() {
@@ -166,8 +171,8 @@ final class LaunchIntroView: UIView {
     }
 
     private func open() {
-        onOpen()
         if reduceMotion {
+            onOpen()
             UIView.animate(withDuration: 0.35, animations: { self.alpha = 0 }, completion: { _ in self.finish() })
             return
         }
@@ -191,6 +196,8 @@ final class LaunchIntroView: UIView {
             return Self.star(center: center, radius: small * breath + (big - small) * grow, angle: Film.starTilt - 0.5 * u * u)
         }
         let duration = 0.72
+        // 시계 글자는 별이 화면 위쪽까지 닿을 무렵에 검게 바꿔요. 더 일찍 바꾸면 밤하늘 위에서 안 보여요
+        DispatchQueue.main.asyncAfter(deadline: .now() + duration * 0.7) { [weak self] in self?.onOpen() }
 
         // 별 모양 구멍: 인트로에서 별만큼 도려내서 아래의 첫 화면이 보이게 해요
         let hole = CAShapeLayer()
@@ -202,38 +209,54 @@ final class LaunchIntroView: UIView {
             path.addPath(star)
             return path
         }
-        // 구멍 가장자리의 빛과, 처음에 별을 채우는 흰빛은 도려낸 그림 위에 따로 그려요
+        let cream = UIColor(red: 1, green: 0.95, blue: 0.83, alpha: 1).cgColor
+        // 별 둘레에 번지는 빛. 도려내는 판 안에 두면 별 바깥쪽에만 번져요
+        var glows: [CALayer] = []
+        for (radius, strength) in [(5.0, 0.7), (20.0, 0.75)] {
+            let glow = CALayer()
+            glow.frame = bounds
+            glow.shadowColor = cream
+            glow.shadowOffset = .zero
+            glow.shadowRadius = radius
+            glow.shadowOpacity = Float(strength)
+            stage.layer.addSublayer(glow)
+            glows.append(glow)
+        }
+        // 가장자리의 또렷한 선과, 처음에 별을 채우는 흰빛은 도려낸 그림 위에 따로 그려요
         let light = CALayer()
         light.frame = bounds
         layer.addSublayer(light)
-        let cream = UIColor(red: 1, green: 0.95, blue: 0.83, alpha: 1)
-        var shapes: [(CAShapeLayer, [CGPath])] = [(hole, holes)]
-        for (width, alpha) in [(44.0, 0.10), (24.0, 0.18), (10.0, 0.4), (3.0, 0.9)] {
-            let rim = CAShapeLayer()
-            rim.frame = bounds
-            rim.fillColor = nil
-            rim.strokeColor = cream.withAlphaComponent(alpha).cgColor
-            rim.lineWidth = width
-            rim.lineJoin = .round
-            light.addSublayer(rim)
-            shapes.append((rim, stars))
-        }
+        let rim = CAShapeLayer()
+        rim.frame = bounds
+        rim.fillColor = nil
+        rim.strokeColor = cream
+        rim.lineWidth = 2
+        rim.lineJoin = .round
+        light.addSublayer(rim)
         let fill = CAShapeLayer()
         fill.frame = bounds
         fill.fillColor = UIColor.white.cgColor
         light.addSublayer(fill)
-        shapes.append((fill, stars))
 
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         CATransaction.setCompletionBlock { [weak self] in self?.finish() }
-        for (shape, paths) in shapes {
-            let move = CAKeyframeAnimation(keyPath: "path")
+        func grow(_ layer: CALayer, _ key: String, _ paths: [CGPath]) {
+            let move = CAKeyframeAnimation(keyPath: key)
             move.values = paths
             move.calculationMode = .linear
             move.duration = duration
-            shape.path = paths.last
-            shape.add(move, forKey: "open")
+            layer.add(move, forKey: "open")
+        }
+        hole.path = holes.last
+        grow(hole, "path", holes)
+        for shape in [rim, fill] {
+            shape.path = stars.last
+            grow(shape, "path", stars)
+        }
+        for glow in glows {
+            glow.shadowPath = stars.last
+            grow(glow, "shadowPath", stars)
         }
         let clear = CAKeyframeAnimation(keyPath: "opacity")
         clear.values = [1, 1, 0]
