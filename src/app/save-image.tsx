@@ -6,7 +6,7 @@ import { isIosApp } from "@/lib/native-app";
 /**
  * 그림 저장 버튼. 브라우저에서는 예전처럼 링크를 눌러 그대로 내려받아요.
  * 아이폰 앱에는 내려받기 기능이 없어서(누르면 그림만 화면 가득 열림), 앱에서는 공유 창을 띄워 "이미지 저장"을 고르게 해요.
- * 사진 앱에 넣으려면 ios/App/App/Info.plist 의 NSPhotoLibraryAddUsageDescription 이 있어야 해요. 없으면 앱이 꺼져요
+ * 사진 앱에 넣으려면 ios/App/App/Info.plist 의 NSPhotoLibraryAddUsageDescription 이 있어야 해요. 없으면 공유 창에 "이미지 저장"이 안 나와요
  */
 export default function SaveImage({ imageUrl, fileName, className, children }: { imageUrl: string; fileName: string; className: string; children: React.ReactNode }) {
   const file = useRef<File | null>(null);
