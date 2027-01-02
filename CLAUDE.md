@@ -54,7 +54,7 @@
 - 힘든 꿈(`safety_flag`)은 저장하지 않고 위로의 말만 보여 준다(`src/app/safety-notice.tsx`).
 - 공개되는 닉네임은 첫 글자만 남긴다(`mask_nickname`).
 
-### 아이폰 앱 (2026-12-29 시작, 아직 앱스토어 제출 전)
+### 아이폰 앱 (2026-12-29 시작, 2027-01-02 1.0 심사 제출)
 - Capacitor 9 껍데기(`ios/`, `capacitor.config.ts`)가 운영 사이트를 그대로 띄운다. 화면 수정은 사이트 배포만으로 앱에 반영되고, 아이콘·권한·플러그인을 바꿀 때만 앱을 다시 빌드한다. 번들 ID `com.mongsanggage.app`, 아이폰 전용, 세로 고정.
 - **빌드**: 평소에는 `.github/workflows/ios.yml`이 GitHub의 맥에서 서명 없이 빌드만 확인한다(`ios/`·`capacitor.config.ts`가 바뀔 때). **앱스토어에 올릴 파일은 맥북의 Xcode로 만든다**(2027-01-01 예랑님 "니가 알아서 다 만들어". 열쇠를 GitHub에 넣는 일을 예랑님께 넘기지 않으려고 바꿈). 껍데기 앱이라 빌드 산출물이 200MB쯤이지만, 맥북 저장 공간이 적으니 **저장소 밖 임시 폴더에 만들고 올린 뒤 지운다.** 명령: `xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath <임시 폴더>/App.xcarchive -derivedDataPath <임시 폴더>/dd DEVELOPMENT_TEAM=<팀 ID> -allowProvisioningUpdates archive`. Xcode(Settings → Accounts)에 애플 계정이 로그인돼 있어야 하고, 비밀번호와 인증번호는 예랑님만 넣을 수 있다. Actions의 "TestFlight로 올리기"는 비밀 값(`ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`, `APPLE_TEAM_ID`)이 없어 지금은 쓰지 않는다.
 - **화면 위아래**: 앱의 웹 화면은 시계·배터리 표시 아래부터 홈 막대 위까지만 차지한다(`ios/App/App/App.swift`). 그래서 사이트 쪽에서 아이폰 화면 위아래 여백을 따로 챙길 필요가 없고, 카카오 로그인 같은 남의 화면도 겹치지 않는다. 처음에는 사이트 CSS로 띄웠다가(PR 17) 시작 화면이 밀려서 앱 껍데기에서 고치고 CSS는 되돌렸다. 앱은 밝은 모양으로 고정했다(`Info.plist`의 `UIUserInterfaceStyle`, 사이트가 흰 바탕 하나뿐이라서).
@@ -76,7 +76,8 @@
 - **앱 파일 서명과 올리기**(2027-01-02): 맥북 Xcode에는 애플 계정이 없고, App Store Connect API 팀 열쇠("mongsang-gage upload", 역할 앱 관리)로 올린다. 열쇠는 `~/.appstoreconnect/private_keys/`, 배포 인증서의 개인 키는 `~/.appstoreconnect/signing/`에만 있다. **내용을 출력하거나 저장소·채팅에 넣지 말 것.** 보관 파일(archive)은 자동 서명으로 만들고, 올릴 때(export)는 수동 서명으로 인증서 "Apple Distribution"과 프로파일 "Mongsang Gage App Store"를 지정한다. 자동 서명으로 올리면 "Cloud signing permission error"가 난다. 둘 다 2028-01-01에 끝나니 그 전에 새로 만든다. 같은 버전으로 다시 올릴 때는 빌드 번호(`CURRENT_PROJECT_VERSION`)를 하나 올린다.
 - **앱 안의 그림 저장**: 앱에는 내려받기 기능이 없다. 그림 저장 버튼은 `src/app/save-image.tsx`를 쓴다(브라우저는 내려받기, 앱은 공유 창의 "이미지 저장"). `Info.plist`의 `NSPhotoLibraryAddUsageDescription`을 지우면 공유 창에 "이미지 저장"이 안 나온다. 카메라·마이크·위치를 쓰는 기능을 넣을 때도 `Info.plist`에 설명을 먼저 넣는다.
 - **AI 동의**(2027-01-02, 애플 심사 규칙 5.1.2(i)): 앱에서 첫 해몽 전에 Google Gemini에 보내는 내용을 알리고 허락을 받는다(`src/app/dreams/new/ai-consent.tsx`, 기기에 기억). AI에 보내는 내용이나 회사를 바꾸면 이 창과 `/privacy`를 같이 고치고 `KEY` 번호를 올려 다시 묻는다. Gemini 무료 등급이라 Google이 내용을 서비스 개선에 쓰고 사람이 읽을 수 있다고 적었다. 유료 등급으로 바꾸면 이 문장을 고친다.
-- 남은 일: 심사 제출(예랑님 말이 있어야 누른다), 실제 아이폰에서 Apple 로그인 확인, 사업자 등록 뒤 인앱결제. Apple 계정 삭제 때 로그인 연결을 서버에서 끊기(애플이 권함, Sign in with Apple 열쇠가 필요). Gemini 약관은 18세 미만이 쓸 만한 앱에 쓰지 말라고 하는데 우리 약관은 만 14세부터라 예랑님 결정이 필요하다.
+- **심사 제출**(2027-01-02 18:04, 1.0 빌드 3): 예랑님 "만 14세부터해. 그리고 제출해". 통과하면 자동으로 출시된다. 앱이 운영 사이트를 그대로 띄우니 심사 중에는 사이트를 멈추거나 화면을 크게 바꾸지 말 것. 다시 제출하는 것도 예랑님 말이 있을 때만 한다.
+- 남은 일: 심사 결과 확인, 실제 아이폰에서 Apple 로그인 확인, 사업자 등록 뒤 인앱결제. Apple 계정 삭제 때 로그인 연결을 서버에서 끊기(애플이 권함, Sign in with Apple 열쇠가 필요). Gemini 약관은 18세 미만이 쓸 만한 앱에 쓰지 말라고 하는데 우리 약관은 만 14세부터다. 예랑님이 알고 만 14세 유지로 정했다(2027-01-02).
 
 ### 지금 안 쓰는 것
 - 꿈 구하기는 없앰(`/requests/*`는 장터로 보냄). DB 표와 함수(0008)는 남아 있음.
